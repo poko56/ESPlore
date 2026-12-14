@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESPlore · ห้องแล็บไฟฟ้าและ ESP32 สามมิติ</title>
+<link rel="icon" href="img/esplore-mark.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#cc4a0a">
+<meta name="claude:search" content="ESPlore ห้องแล็บสามมิติสอนไฟฟ้าพื้นฐานและไมโครคอนโทรลเลอร์ ESP32 สำหรับนักเรียน ปวช. บทเรียนโจทย์จากงานจริง คลิปสามมิติพร้อมเสียงบรรยาย ภารกิจวัดด้วยมัลติมิเตอร์ แบบทดสอบ และแซนด์บ็อกซ์ต่อวงจร">
+<link rel="stylesheet" href="css/fonts.css?v=1">
+<link rel="stylesheet" href="css/ui.css?v=15">
+<style>
+/* VOICE friendly workshop front desk for vocational students: plain Thai, one clear next step
+   IDEA the repair-shop job board: each lesson is a customer job card with progress and stars
+   COLOUR white with a single orange accent (#cc4a0a fills, #f47b20 rings), green only for done
+   TYPE Kanit headings, IBM Plex Sans Thai text, Plex Mono numbers; sizes 12 13 14 16 18 22 + hero
+   LAYOUT one column on phones; on laptops jobs on the left, learner card and tools on the right
+   PRINCIPLES one primary button per screen (ปุ่มเรียนต่อ), group by proximity, details on demand */
+:root{color-scheme:light;--bg:#ffffff;--panel:#fff7f1;--line:#f0e3d8;--ink:#231c17;--mute:#6e625a;--acc:#cc4a0a;--acc2:#f47b20;--accsoft:#fff0e4;--ok:#1d7a3e}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif}
+h1,h2,h3{font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-weight:600;letter-spacing:-.01em;line-height:1.25;margin:0}
+p{margin:0}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+.i{width:1.2em;height:1.2em;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.22em}
+.wrap{max-width:1120px;margin:0 auto;padding:0 var(--s5)}
+.mute{color:var(--mute)}
+/* หัวเว็บ */
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:var(--s3);min-height:64px}
+.logo{display:flex;align-items:center;gap:var(--s3);text-decoration:none;color:inherit;border-radius:var(--r2)}
+.logo:focus-visible{outline:none;box-shadow:var(--focus)}
+.lm{width:40px;height:40px;flex:none}
+.wm{font:700 24px/1 Kanit,"IBM Plex Sans Thai",sans-serif;letter-spacing:-.01em;color:var(--ink)}
+.wm b{color:var(--acc);font-weight:700}
+header p{font-size:13px;color:var(--mute);margin-top:3px}
+.inst{height:30px;width:auto;margin-right:var(--s2)}
+header .sp{flex:1}
+/* ปุ่ม */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);border:1px solid var(--line);background:var(--bg);border-radius:var(--r2);padding:8px 16px;min-height:44px;font-weight:600;cursor:pointer;text-decoration:none;font-size:16px;white-space:nowrap;transition:border-color .15s,background .15s}
+.btn:hover{border-color:var(--acc2);color:var(--acc)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.pri:hover{background:#b8420a;color:#fff}
+.btn.lg{min-height:52px;padding:10px 24px;font-size:18px;border-radius:14px}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:14px;border-radius:var(--r1)}
+.btn.wide{width:100%}
+.btn[disabled]{opacity:.6;cursor:progress}
+.ibtn{width:36px;height:36px;border-radius:var(--r1);border:1px solid transparent;background:none;color:var(--mute);display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
+.ibtn:hover,.ibtn[aria-expanded=true]{border-color:var(--line);color:var(--acc);background:var(--bg)}
+.btn:focus-visible,.ibtn:focus-visible,.job a:focus-visible,.tool:focus-visible,summary:focus-visible{outline:none;box-shadow:var(--focus)}
+input:focus-visible{outline:none}
+/* ส่วนบนสุด: เรียนต่อ / แนะนำตัวครั้งแรก */
+.top{padding:var(--s6) 0 var(--s2)}
+.hi{font-size:16px;color:var(--mute);margin-bottom:var(--s2)}
+.hero h2{font-size:clamp(26px,4vw,36px);max-width:720px}
+.hero h2 .em{color:var(--acc)}
+.hero p{color:var(--mute);max-width:640px;margin-top:var(--s2)}
+.hero .btn{margin-top:var(--s5)}
+.resume{display:flex;align-items:center;gap:var(--s5);background:var(--panel);border-radius:20px;padding:var(--s5)}
+.resume .rx{flex:1}
+.kick{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--acc);margin-bottom:var(--s1)}
+.resume h2{font-size:22px}
+.resume .rs{font-size:14px;color:var(--mute);margin-top:var(--s1)}
+.resume .bar{max-width:420px;margin-top:var(--s3);background:#f3dccb}
+/* โครงหน้า */
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:var(--s6);padding:var(--s5) 0 56px;align-items:start}
+.sec{display:flex;align-items:baseline;gap:var(--s2);font-size:18px;margin:0 0 var(--s3)}
+.sec small{font:400 14px "IBM Plex Sans Thai",sans-serif;color:var(--mute)}
+/* การ์ดบทเรียน */
+.jobs{display:flex;flex-direction:column;gap:var(--s3)}
+.job{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:var(--s4);border:1px solid var(--line);border-radius:var(--r3);padding:var(--s4) var(--s4) var(--s4) var(--s4);background:var(--bg);transition:border-color .15s,box-shadow .15s}
+.job:hover{border-color:#e8cdb8}
+.job.next{border-color:var(--acc2);box-shadow:0 0 0 3px var(--accsoft)}
+.job .no{width:52px;height:52px;border-radius:var(--r2);background:var(--panel);display:grid;place-content:center;text-align:center;font:500 12px/1.1 "IBM Plex Sans Thai",sans-serif;color:var(--mute)}
+.job .no b{display:block;font:700 20px/1.1 "IBM Plex Mono",monospace;color:var(--acc);margin-top:2px}
+.job.done .no{background:color-mix(in srgb,var(--ok) 10%,var(--bg))}.job.done .no b{color:var(--ok)}
+.job h3{font-size:18px}
+.job .cust{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute);margin-top:2px}
+.job .cust .dot{width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.6}
+.job .row{display:flex;align-items:center;gap:var(--s3);margin-top:var(--s3);max-width:420px}
+.bar{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc2);border-radius:3px}
+.job.done .bar i{background:var(--ok)}
+.pct{font:600 13px "IBM Plex Mono",monospace;color:var(--mute);min-width:3.2em;text-align:right}
+.stars{display:inline-flex;gap:2px}
+.stars .i{width:16px;height:16px;color:#e6d3c4}
+.stars .i.on{fill:var(--acc2);stroke:var(--acc2)}
+.done-lb{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--ok)}
+/* บทที่กำลังพัฒนา: รวมเป็นรายการเดียว ไม่แย่งสายตา */
+.soon{margin-top:var(--s5)}
+.soon summary{font:600 14px "IBM Plex Sans Thai",sans-serif;color:var(--mute);cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+.soon summary::-webkit-details-marker{display:none}
+.soon summary::before{content:'';width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s;margin:0 4px 0 2px}
+.soon details[open] summary::before{transform:rotate(45deg)}
+.soon summary:hover{color:var(--ink)}
+.soon ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.soon li{display:flex;gap:var(--s3);align-items:baseline;padding:10px 4px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute)}
+.soon li b{font:600 13px "IBM Plex Mono",monospace;min-width:1.5em;color:#b9a99c}
+.soon li span{flex:1}
+/* แผงขวา */
+.side{display:flex;flex-direction:column;gap:var(--s5)}
+.card{border:1px solid var(--line);border-radius:var(--r3);padding:var(--s4);background:var(--bg)}
+.card.warm{background:var(--panel);border-color:transparent}
+.who{display:flex;align-items:center;gap:var(--s3)}
+.who .tx{flex:1}
+.av{width:44px;height:44px;border-radius:50%;background:var(--bg);color:var(--acc);display:grid;place-items:center;font:600 18px Kanit,sans-serif;flex:none}
+.who b{display:block;font-size:16px;line-height:1.3}.who .tx span{display:block;font-size:13px;color:var(--mute)}
+.uname{font:500 13px "IBM Plex Mono",monospace}
+.pf{display:flex;flex-direction:column;gap:var(--s2);margin-top:var(--s3)}
+.pf input{width:100%;border:1px solid #a89585;border-radius:var(--r1);padding:8px 10px;background:var(--bg);min-height:40px}
+.pf input:focus{border-color:var(--acc2);box-shadow:var(--focus)}
+.pf .lb{font-size:13px;color:var(--mute);margin:var(--s1) 0 0}
+.pf .msg{font-size:14px}
+.pf .btns{display:flex;gap:var(--s2);justify-content:flex-end}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2);margin-top:var(--s4);text-align:center}
+.sum div{background:var(--bg);border-radius:var(--r2);padding:var(--s2) var(--s1)}
+.sum b{display:block;font:700 20px "IBM Plex Mono",monospace}
+.sum span{font-size:12px;color:var(--mute)}
+.tools{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r3);overflow:hidden}
+.tool{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) var(--s4);text-decoration:none;background:var(--bg);min-height:64px}
+.tool+.tool{border-top:1px solid var(--line)}
+.tool:hover{background:var(--panel)}
+.tool .ti{width:36px;height:36px;border-radius:10px;background:var(--accsoft);color:var(--acc);display:grid;place-items:center;flex:none}
+.tool b{display:block;font-size:15px}.tool span{font-size:13px;color:var(--mute);line-height:1.4;display:block}
+.tool .go{margin-left:auto;color:var(--mute)}
+details.tch{padding:0}
+details.tch summary{list-style:none;display:flex;align-items:center;gap:var(--s2);padding:var(--s3) var(--s4);cursor:pointer;font:600 15px "IBM Plex Sans Thai",sans-serif;border-radius:var(--r3);min-height:48px}
+details.tch summary::-webkit-details-marker{display:none}
+details.tch summary .i{color:var(--acc)}
+details.tch summary .chev{margin-left:auto;color:var(--mute);transition:transform .15s}
+details.tch[open] summary .chev{transform:rotate(90deg)}
+details.tch .in{padding:0 var(--s4) var(--s4)}
+.tch p{font-size:14px;color:var(--mute)}
+.tch label{display:flex;align-items:flex-start;gap:var(--s2);font-size:14px;margin:var(--s3) 0;cursor:pointer}
+.tch input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);margin-top:2px;flex:none}
+/* หน้าเข้าสู่ระบบ */
+.gate{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:56px;padding:var(--s5) 0 56px;align-items:start}
+.gl{list-style:none;padding:0;margin:var(--s2) 0 0;display:flex;flex-direction:column;gap:var(--s5)}
+.gl li{display:flex;gap:var(--s3);align-items:flex-start}
+.gl .ti{width:40px;height:40px;border-radius:var(--r2);background:var(--accsoft);color:var(--acc);display:grid;place-items:center;flex:none}
+.gl b{display:block}.gl span span{font-size:14px;color:var(--mute)}
+.auth{border:1px solid var(--line);border-radius:20px;padding:var(--s5) 28px 28px;background:var(--bg);box-shadow:var(--sh2)}
+.auth h2{font-size:22px}
+.auth .sub{color:var(--mute);font-size:14px;margin:var(--s1) 0 var(--s5)}
+.auth form{display:flex;flex-direction:column;gap:var(--s4)}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.fld small{font-weight:400;color:var(--mute);font-size:13px}
+.fld input{width:100%;border:1px solid #a89585;border-radius:var(--r2);padding:10px 12px;background:var(--bg);font-size:16px;font-weight:400;min-height:46px}
+.fld input:focus{border-color:var(--acc2);box-shadow:var(--focus)}
+.pw{position:relative}.pw input{padding-right:48px}
+.pw button{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--mute);width:40px;height:38px;border-radius:var(--r1);cursor:pointer;display:grid;place-items:center}
+.pw button[aria-pressed=true]{color:var(--acc)}
+.pw button:focus-visible{outline:none;box-shadow:var(--focus)}
+.chk{display:flex;gap:var(--s2);align-items:flex-start;font-size:14px;color:var(--mute);cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--acc);margin-top:2px;flex:none}
+.err{color:#a1261b;background:#fdecea;border-radius:var(--r1);padding:8px 12px;font-size:14px}
+.swap{font-size:14px;color:var(--mute);text-align:center;margin-top:var(--s4)}
+.linkb{border:0;background:none;color:var(--acc);font-weight:600;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px;font-size:inherit}
+.note{font-size:13px;color:var(--mute);margin-top:var(--s4);padding-top:var(--s4);border-top:1px solid var(--line);display:flex;gap:6px;align-items:flex-start}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+.fbar{display:flex;align-items:center;gap:var(--s5);padding-top:var(--s5);padding-bottom:var(--s5)}
+.fr{flex:1;max-width:560px;margin-left:auto;text-align:right}
+.fbar p{margin:0}
+.flinks{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:flex-end;margin-top:6px}
+.flinks a{color:var(--mute)}
+.flinks a:hover{color:var(--acc)}
+.flogo{display:flex;align-items:center;gap:var(--s4);flex:none}
+.flogo img{width:auto;display:block}
+.flogo img:first-child{height:64px}.flogo img:last-child{height:34px}
+.flogo .vr{width:1px;height:44px;background:var(--line)}
+@media (max-width:900px){.inst{display:none}.fbar{flex-direction:column;align-items:flex-start}.fbar p{text-align:left;margin-left:0}.fr{text-align:left;margin-left:0}.flinks{justify-content:flex-start}.grid{grid-template-columns:1fr}.gate{grid-template-columns:1fr;gap:var(--s6)}.gate .auth{order:-1}}
+@media (max-width:600px){
+  .wrap{padding:0 var(--s4)}
+  header p{display:none}
+  .wm{font-size:22px}
+  .flogo img:first-child{height:42px}.flogo img:last-child{height:26px}
+  .top{padding-top:var(--s5)}
+  .resume{flex-direction:column;align-items:stretch;padding:var(--s4)}
+  .resume .btn{width:100%}
+  .job{grid-template-columns:44px minmax(0,1fr);gap:var(--s3);padding:var(--s3)}
+  .job .no{width:44px;height:44px;font-size:11px}.job .no b{font-size:17px}
+  .job .go{grid-column:1/-1}
+  .job .go.btn{width:100%}
+  .auth{padding:var(--s5) var(--s4)}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="index.html"><img class="lm" src="img/esplore-mark.svg" alt="" width="40" height="40"><span><h1 class="wm"><b>ESP</b>lore</h1><p>ห้องแล็บไฟฟ้าและ ESP32 สามมิติ สำหรับ ปวช.</p></span></a><span class="sp"></span>
+  <img class="inst" src="img/siet-kmitl.webp" alt="SIET คณะครุศาสตร์อุตสาหกรรมและเทคโนโลยี สถาบันเทคโนโลยีพระจอมเกล้าเจ้าคุณทหารลาดกระบัง" width="175" height="30">
+  <button class="avbtn" id="menubtn" data-pop="mainmenu" data-align="right" aria-haspopup="dialog" aria-expanded="false" title="บัญชี" aria-label="บัญชี" hidden><span class="ico" data-i="user"></span><span class="av" data-auth-avatar hidden></span></button>
+</div></header>
+<div class="menu" id="mainmenu" role="dialog" aria-label="บัญชี" hidden><div data-auth-chip></div></div>
+<main class="wrap">
+  <section class="top hero" id="hero" hidden>
+    <h2>สำรวจไฟฟ้าและ ESP32 <span class="em">ด้วยมือคุณเอง</span></h2>
+    <p>ต่อวงจร วัดค่า แก้โจทย์จากงานจริง ทีละบท</p>
+    <a class="btn pri lg" id="start" href="sandbox.html#lesson=0" hidden><span data-i="play"></span>เริ่มบทปูพื้นฐาน</a>
+  </section>
+  <section class="top" id="contw" hidden aria-label="เรียนต่อ">
+    <p class="hi" id="hi"></p>
+    <div class="resume">
+      <div class="rx"><span class="kick" id="kick"></span><h2 id="ctitle"></h2><p class="rs" id="cstep"></p><div class="bar" aria-hidden="true"><i id="cbar"></i></div></div>
+      <a class="btn pri lg" id="cont" href="sandbox.html#lesson=0"><span id="contt">เรียนต่อ</span><span data-i="right"></span></a>
+    </div>
+  </section>
+  <section class="gate" id="gate" hidden aria-label="เข้าสู่ระบบ">
+    <ul class="gl">
+      <li><span class="ti" data-i="user"></span><span><b>บัญชีของใครของมัน</b><span>ความก้าวหน้า ดาว และวงจรในแซนด์บ็อกซ์ เก็บแยกตามบัญชี ใช้คอมเครื่องเดียวกันทั้งห้องได้</span></span></li>
+      <li><span class="ti" data-i="board"></span><span><b>เรียนต่อได้ทุกเครื่อง</b><span>เริ่มที่ห้องแล็บ แล้วไปต่อที่บ้านหรือในมือถือ ข้อมูลตามไปด้วย</span></span></li>
+      <li><span class="ti" data-i="award"></span><span><b>บัตรสรุปผลเป็นชื่อคุณ</b><span>ชื่อ ชั้น และเลขที่ที่ใส่ตอนสมัคร จะขึ้นบนบัตรสรุปผลท้ายบทสำหรับส่งครู</span></span></li>
+    </ul>
+    <div class="auth">
+      <div id="vl">
+        <h2 id="lh">เข้าสู่ระบบ</h2><p class="sub">ใช้ชื่อผู้ใช้และรหัสผ่านที่สมัครไว้</p>
+        <form id="fl" novalidate>
+          <label class="fld">ชื่อผู้ใช้<input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+          <label class="fld">รหัสผ่าน<span class="pw"><input name="password" type="password" autocomplete="current-password" required><button type="button" aria-label="แสดงรหัสผ่าน" aria-pressed="false" data-i="eye"></button></span></label>
+          <label class="chk"><input type="checkbox" name="remember"><span>จำการเข้าสู่ระบบไว้ 30 วัน <br>(เฉพาะเครื่องส่วนตัว ห้ามติ๊กที่คอมห้องแล็บ)</span></label>
+          <p class="err" role="alert" hidden></p>
+          <button class="btn pri wide">เข้าสู่ระบบ</button>
+        </form>
+        <p class="swap">ยังไม่มีบัญชี? <button type="button" class="linkb" data-to="r">สมัครบัญชีใหม่</button></p>
+        <p class="note"><span data-i="info"></span><span>ลืมรหัสผ่าน แจ้งครูหรือผู้ดูแลระบบให้ตั้งรหัสใหม่</span></p>
+      </div>
+      <div id="vr" hidden>
+        <h2 id="rh">สมัครบัญชีใหม่</h2><p class="sub">ใช้เวลาไม่ถึงนาที ครั้งเดียวใช้ได้ตลอด</p>
+        <form id="fr" novalidate>
+          <label class="fld">ชื่อผู้ใช้<small>ภาษาอังกฤษตัวเล็กหรือตัวเลข 3–32 ตัว แนะนำให้ใช้รหัสนักศึกษา</small><input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required minlength="3" maxlength="32"></label>
+          <div class="two"><label class="fld">รหัสผ่าน<span class="pw"><input name="password" type="password" autocomplete="new-password" required minlength="6" placeholder="6 ตัวขึ้นไป"><button type="button" aria-label="แสดงรหัสผ่าน" aria-pressed="false" data-i="eye"></button></span></label>
+          <label class="fld">ยืนยันรหัสผ่าน<input name="password2" type="password" autocomplete="new-password" required></label></div>
+          <label class="fld">ชื่อ–นามสกุล<input name="name" autocomplete="name" required maxlength="80"></label>
+          <div class="two"><label class="fld">ชั้น/ห้อง<input name="room" placeholder="เช่น ปวช.1/2" maxlength="30"></label><label class="fld">เลขที่<input name="no" inputmode="numeric" maxlength="10"></label></div>
+          <label class="chk"><input type="checkbox" name="remember"><span>จำการเข้าสู่ระบบไว้ 30 วัน (เฉพาะเครื่องส่วนตัว)</span></label>
+          <p class="err" role="alert" hidden></p>
+          <button class="btn pri wide">สมัครและเริ่มเรียน</button>
+        </form>
+        <p class="swap">มีบัญชีแล้ว? <button type="button" class="linkb" data-to="l">เข้าสู่ระบบ</button></p>
+      </div>
+    </div>
+  </section>
+  <div class="grid" id="appg" hidden>
+    <section aria-labelledby="jh">
+      <h2 class="sec" id="jh">บทเรียน</h2>
+      <div class="jobs" id="jobs"></div>
+      <div class="soon" id="soon"></div>
+    </section>
+    <aside class="side">
+      <section class="card warm" aria-label="ผู้เรียน">
+        <div class="who"><span class="av" id="av">?</span><div class="tx"><b id="pn">ยังไม่ได้ใส่ชื่อ</b><span id="pr">ใส่ชื่อเพื่อให้บัตรสรุปผลเป็นของคุณ</span><span class="uname" id="pu" hidden></span></div>
+          <button class="ibtn" id="pe" aria-expanded="false" aria-controls="pf" title="แก้ไขข้อมูล" aria-label="แก้ไขข้อมูลผู้เรียน" data-i="pencil"></button></div>
+        <form class="pf" id="pf" hidden><input name="name" placeholder="ชื่อ–นามสกุล" autocomplete="name" aria-label="ชื่อ–นามสกุล"><div class="two"><input name="room" placeholder="ชั้น/ห้อง" aria-label="ชั้น/ห้อง"><input name="no" placeholder="เลขที่" inputmode="numeric" aria-label="เลขที่"></div>
+          <div id="pwbox" hidden><p class="lb">เปลี่ยนรหัสผ่าน (เว้นว่างถ้าไม่เปลี่ยน)</p><div class="two" style="margin-top:6px"><input name="old" type="password" placeholder="รหัสเดิม" autocomplete="current-password" aria-label="รหัสผ่านเดิม"><input name="new" type="password" placeholder="รหัสใหม่" autocomplete="new-password" aria-label="รหัสผ่านใหม่ 6 ตัวขึ้นไป"></div></div>
+          <p class="msg" id="pmsg" role="status" hidden></p><div class="btns"><button type="button" class="btn sm" id="pcancel">ยกเลิก</button><button class="btn pri sm">บันทึก</button></div></form>
+        <div class="sum"><div><b id="s1">0</b><span>บทที่จบ</span></div><div><b id="s2">0</b><span>ดาวสะสม</span></div><div><b id="s3">0</b><span>นาทีที่เรียน</span></div></div>
+      </section>
+      <section aria-labelledby="th"><h2 class="sec" id="th">เครื่องมือ</h2>
+        <div class="tools">
+          <a class="tool" href="sandbox.html"><span class="ti" data-i="board"></span><span><b>แซนด์บ็อกซ์ต่อวงจร</b><span>ต่อวงจรและเขียนโค้ดอิสระ</span></span><span class="go" data-i="right"></span></a>
+          <a class="tool" href="models.html"><span class="ti" data-i="cube"></span><span><b>คลังโมเดล 3 มิติ</b><span>หมุนดูชิ้นส่วนทีละตัว</span></span><span class="go" data-i="right"></span></a>
+        </div>
+      </section>
+      <details class="card tch" id="tchd"><summary><span data-i="users"></span>สำหรับครู<span class="chev" data-i="chev"></span></summary>
+        <div class="in">
+          <p>ให้นักเรียนแคปบัตรสรุปผลท้ายบทส่ง ในบัตรมีคะแนนก่อน–หลังเรียน ดาว เวลาเรียน และรหัสยืนยัน 6 ตัว ถ้าข้อมูลในบัตรถูกแก้ รหัสจะไม่ตรง</p>
+          <p>ขั้นโหวต (Peer Instruction): ให้ทุกคนชูนิ้วตามข้อที่เลือกพร้อมกัน คุยกับเพื่อนข้าง ๆ แล้วโหวตใหม่ ขั้นการ์ด (คิด–คู่–แชร์): ให้คิดเอง 30 วินาทีก่อนพลิกการ์ด</p>
+          <p>บทที่ 4–5 มีเขียนโค้ด: จับคู่ คนหนึ่งพิมพ์ อีกคนบอก สลับกันทุกภารกิจ</p>
+          <a class="btn sm" href="class.html"><span data-i="users"></span>ห้องเรียนของฉัน (บัญชีครู)</a>
+          <a class="btn sm" href="guide.html"><span data-i="book"></span>คู่มือการใช้สื่อและแผนการสอน</a>
+          <a class="btn sm" href="principles.html"><span data-i="book"></span>หลักการสอนและเอกสารอ้างอิง</a>
+          <label><input type="checkbox" id="all"><span>เปิดทุกขั้นในบทเรียน (ใช้สาธิตหน้าห้อง ข้ามไปขั้นไหนก็ได้)</span></label>
+          <button class="btn sm" id="rs"><span data-i="reset"></span>ล้างความก้าวหน้าในเครื่องนี้</button>
+        </div>
+      </details>
+    </aside>
+  </div>
+</main>
+<footer><div class="wrap fbar"><div class="flogo"><img src="img/kmitl-fight.webp" alt="KMITL FIGHT สถาบันเทคโนโลยีพระจอมเกล้าเจ้าคุณทหารลาดกระบัง" width="123" height="64"><span class="vr" aria-hidden="true"></span><img src="img/siet-kmitl.webp" alt="SIET คณะครุศาสตร์อุตสาหกรรมและเทคโนโลยี สถาบันเทคโนโลยีพระจอมเกล้าเจ้าคุณทหารลาดกระบัง" width="187" height="32"></div><div class="fr"><p id="foot">ข้อมูลผู้เรียนและความก้าวหน้าเก็บไว้ในเบราว์เซอร์ของเครื่องนี้เท่านั้น · ใช้ได้บนคอมพิวเตอร์และแท็บเล็ต</p><nav class="flinks" aria-label="ลิงก์ท้ายหน้า"><a href="about.html">เกี่ยวกับ · เครดิต · การใช้ AI</a><a href="guide.html">คู่มือการใช้สื่อ</a><a href="principles.html">หลักการสอน</a></nav></div></div></footer>
+<script src="js/icons.js?v=17"></script>
+<script src="js/voice.js?v=15"></script>
+<script src="js/progress.js?v=18"></script>
+<script src="js/auth.js?v=16"></script>
+<script src="js/classroom.js?v=2"></script>
+<script src="js/lesson0.js?v=16"></script>
+<script src="js/lesson1.js?v=17"></script>
+<script src="js/lesson2.js?v=2"></script>
+<script src="js/lesson3.js?v=2"></script>
+<script src="js/lesson4.js?v=2"></script>
+<script src="js/lesson5.js?v=2"></script>
+<script src="js/ui.js?v=15"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (s) => document.querySelector(s), I = (n, c) => window.ICON(n, c);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  /* บทที่ยังพัฒนาอยู่ (ตามโครงบทเรียน) */
+  const SOON = [
+    { id: 2, title: 'ไฟประดับร้านกาแฟดับทั้งแถว: วงจรอนุกรม ขนาน และการหาจุดเสีย', customer: 'ร้านกาแฟหน้าซอย' },
+    { id: 3, title: 'กล่องอะไหล่ของร้าน: อุปกรณ์อิเล็กทรอนิกส์และเบรดบอร์ด', customer: 'ไฟหน้าร้านที่ติดเองตอนค่ำ' },
+    { id: 4, title: 'สมองกลตัวแรก: บอร์ด ESP32 อินพุตและเอาต์พุต', customer: 'ร้านน้ำดื่มหยอดเหรียญ' },
+    { id: 5, title: 'สวนอัจฉริยะของลุงชาวสวน: เซนเซอร์และ IoT', customer: 'ลุงชาวสวน' },
+  ];
+  let ALL = sessionStorage.getItem('esp32lab.all') === '1';
+  const href = (id) => `sandbox.html#lesson=${id}${ALL ? '&all' : ''}`;
+  const stat = (L) => {
+    const st = PROG.peek(L.id); if (!st) return { pct: 0, stars: 0, started: false, done: false, time: 0 };
+    const req = L.steps.filter((s) => !s.optional), d = req.filter((s) => st.done[s.id]).length;
+    return { pct: Math.round((d / req.length) * 100), stars: PROG.stars(L, st), started: d > 0 || (st.max || 0) > 0, done: d === req.length, time: st.time || 0 };
+  };
+  /* บทที่ควรเรียนต่อ: บทที่เปิดล่าสุดซึ่งยังไม่จบ ถ้าไม่มี ใช้บทแรกที่ยังไม่จบ */
+  function pickNext(Ls, S) {
+    let best = -1, t = -1;
+    S.forEach((x, k) => { const st = PROG.peek(Ls[k].id); const seen = st ? +st.seen || 0 : 0; if (x.started && !x.done && seen >= t) { t = seen; best = k; } });
+    if (best < 0) best = S.findIndex((x) => !x.done);
+    return best < 0 ? Ls.length - 1 : best;
+  }
+  function render() {
+    const Ls = PROG.lessons, S = Ls.map(stat), nk = pickNext(Ls, S), next = Ls[nk], sN = S[nk];
+    const fresh = !S.some((x) => x.started || x.done);
+    $('#jobs').innerHTML = Ls.map((L, k) => {
+      const s = S[k], btn = s.done ? 'ทบทวน' : s.started ? 'เรียนต่อ' : 'เริ่มเรียน', hot = k === nk && !s.done;
+      return `<article class="job${s.done ? ' done' : ''}${hot ? ' next' : ''}">
+        <div class="no">${L.id === 0 ? 'ปูพื้น' : 'บทที่'}<b>${L.id}</b></div>
+        <div><h3>${esc(L.title)}</h3><p class="cust">${esc(L.customer || '')} <span class="dot" aria-hidden="true"></span> ${esc(L.time || '')}</p>
+          <div class="row">${s.done ? `<span class="done-lb">${I('check')}จบแล้ว</span>` : `<div class="bar" role="progressbar" aria-label="ความก้าวหน้า ${esc(L.no)}" aria-valuenow="${s.pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${s.pct}%"></i></div><span class="pct">${s.pct}%</span>`}
+            <span class="stars" role="img" aria-label="${s.stars} ดาว จาก 3">${[0, 1, 2].map((i) => I('star', i < s.stars ? 'on' : '')).join('')}</span></div></div>
+        <a class="btn go" href="${href(L.id)}" aria-label="${btn} ${esc(L.no)}">${btn}</a></article>`;
+    }).join('');
+    const soon = SOON.filter((q) => !Ls.some((L) => L.id === q.id));   // บทที่เปิดแล้วไม่ต้องแสดงซ้ำ
+    $('#soon').hidden = !soon.length;
+    $('#soon').innerHTML = soon.length ? `<details><summary>อีก ${soon.length} บท กำลังพัฒนา</summary><ol>${soon.map((L) => `<li><b>${L.id}</b><span>${esc(L.title)}</span></li>`).join('')}</ol></details>` : '';
+    /* ส่วนบนสุด: คนใหม่เห็นคำแนะนำ คนที่เคยเรียนเห็นปุ่มเรียนต่อปุ่มเดียว */
+    const p = PROG.profile(), first = (p.name || '').trim().split(/\s+/)[0];
+    $('#hero').hidden = !fresh; $('#start').hidden = !fresh; $('#contw').hidden = fresh;
+    $('#start').href = href(Ls[0].id);
+    if (!fresh) {
+      const st = PROG.peek(next.id) || {}, at = Math.min(st.at || 0, next.steps.length - 1), step = next.steps[at];
+      $('#hi').textContent = first ? `สวัสดี ${first}` : 'ยินดีต้อนรับกลับมา';
+      $('#kick').innerHTML = I(sN.done ? 'check' : 'play') + (sN.done ? 'เรียนครบทุกบทที่เปิดแล้ว' : sN.started ? 'เรียนต่อจากครั้งก่อน' : 'บทถัดไป');
+      $('#ctitle').textContent = `${next.no} ${next.title}`;
+      $('#cstep').textContent = sN.started && !sN.done ? `ขั้นที่ ${at + 1} จาก ${next.steps.length} · ${step.title}` : `${next.customer || ''} · ${next.time || ''}`;
+      $('#cbar').style.width = sN.pct + '%';
+      $('#cont').href = href(next.id);
+      $('#contt').textContent = sN.done ? 'ทบทวน' : sN.started ? 'เรียนต่อ' : 'เริ่มเรียน';
+      $('#cont').setAttribute('aria-label', `${$('#contt').textContent} ${next.no}`);
+    }
+    $('#pn').textContent = p.name || 'ยังไม่ได้ใส่ชื่อ';
+    $('#pr').textContent = p.name ? [p.room, p.no ? 'เลขที่ ' + p.no : ''].filter(Boolean).join(' · ') || 'ผู้เรียน' : 'ใส่ชื่อเพื่อให้บัตรสรุปผลเป็นของคุณ';
+    $('#av').textContent = (p.name || '?').trim().charAt(0) || '?';
+    $('#s1').textContent = S.filter((x) => x.done).length;
+    $('#s2').textContent = S.reduce((a, x) => a + x.stars, 0);
+    $('#s3').textContent = Math.round(S.reduce((a, x) => a + x.time, 0) / 60);
+    ICON.hydrate(document.body);
+  }
+  const pf = $('#pf'), pe = $('#pe'), pmsg = $('#pmsg'), SRV = () => AUTH.mode === 'server';
+  const pnote = (t, bad) => { pmsg.hidden = !t; pmsg.textContent = t || ''; pmsg.style.color = bad ? '#a1261b' : 'var(--ok)'; };
+  $('#pcancel').onclick = () => { pf.hidden = true; pe.setAttribute('aria-expanded', 'false'); pe.focus(); };
+  pe.onclick = () => { const p = PROG.profile(); pf.hidden = !pf.hidden; pe.setAttribute('aria-expanded', String(!pf.hidden)); pf.name.value = p.name || ''; pf.room.value = p.room || ''; pf.no.value = p.no || ''; pf.old.value = pf.new.value = ''; pnote(''); $('#pwbox').hidden = !SRV(); if (!pf.hidden) pf.name.focus(); };
+  pf.onsubmit = async (e) => {
+    e.preventDefault();
+    const name = pf.name.value.trim();
+    if (SRV() && name.length < 2) { pnote('ใส่ชื่อ–นามสกุลก่อนบันทึก', true); pf.name.focus(); return; }
+    if (SRV() && (pf.old.value || pf.new.value)) {
+      if (pf.new.value.length < 6) { pnote('รหัสผ่านใหม่ต้องยาว 6 ตัวขึ้นไป', true); pf.new.focus(); return; }
+      try { await AUTH.password(pf.old.value, pf.new.value); } catch (err) { pnote(err.message, true); return; }
+    }
+    PROG.setProfile({ name, room: pf.room.value.trim(), no: pf.no.value.trim() });
+    pf.hidden = true; pe.setAttribute('aria-expanded', 'false'); render();
+  };
+  const all = $('#all'); all.checked = ALL; all.onchange = () => { ALL = all.checked; sessionStorage.setItem('esp32lab.all', ALL ? '1' : '0'); render(); };
+  /* ล้างข้อมูล: กดสองครั้งเพื่อยืนยัน */
+  const rs = $('#rs'); let arm = 0;
+  rs.onclick = () => {
+    if (!arm) { arm = setTimeout(() => { arm = 0; rs.innerHTML = I('reset') + (rs.dataset.lb || 'ล้างความก้าวหน้าในเครื่องนี้'); }, 4000); rs.innerHTML = I('warn') + 'กดอีกครั้งเพื่อยืนยัน (ลบทุกบท)'; return; }
+    clearTimeout(arm); arm = 0; PROG.lessons.forEach((L) => PROG.reset(L.id)); rs.innerHTML = I('check') + 'ล้างแล้ว'; render();
+  };
+
+  /* ---------- เข้าสู่ระบบ / สมัคร ---------- */
+  const safeNext = () => { const n = new URLSearchParams(location.search).get('next') || ''; return /^(sandbox|models|index)\.html([?#][^]*)?$/.test(n) ? n : ''; };
+  const view = (to) => { $('#vl').hidden = to !== 'l'; $('#vr').hidden = to !== 'r'; const f = to === 'l' ? $('#fl') : $('#fr'); f.username.focus(); };
+  document.querySelectorAll('[data-to]').forEach((b) => (b.onclick = () => view(b.dataset.to)));
+  document.querySelectorAll('.pw button').forEach((b) => (b.onclick = () => { const inp = b.previousElementSibling, on = inp.type === 'password'; inp.type = on ? 'text' : 'password'; b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'); }));
+  function formErr(f, msg, field) { const e = f.querySelector('.err'); e.hidden = !msg; e.textContent = msg || ''; if (field && f[field]) f[field].focus(); }
+  function done() { const n = safeNext(); if (n && !/^index\.html/.test(n)) { location.replace(n); return; } history.replaceState(null, '', 'index.html'); showApp(); }
+  async function busy(f, fn) { const b = f.querySelector('button.pri'); b.disabled = true; try { await fn(); } finally { b.disabled = false; } }
+  $('#fl').onsubmit = (e) => {
+    e.preventDefault(); const f = e.target;
+    if (!f.username.value.trim()) return formErr(f, 'ใส่ชื่อผู้ใช้', 'username');
+    if (!f.password.value) return formErr(f, 'ใส่รหัสผ่าน', 'password');
+    formErr(f, '');
+    busy(f, async () => { try { await AUTH.login(f.username.value, f.password.value, f.remember.checked); done(); } catch (err) { formErr(f, err.message, 'password'); f.password.select(); } });
+  };
+  $('#fr').onsubmit = (e) => {
+    e.preventDefault(); const f = e.target, u = f.username.value.trim().toLowerCase();
+    if (!/^[a-z0-9._-]{3,32}$/.test(u)) return formErr(f, 'ชื่อผู้ใช้ต้องเป็นภาษาอังกฤษตัวเล็ก ตัวเลข หรือ . _ - ยาว 3–32 ตัว', 'username');
+    if (f.password.value.length < 6) return formErr(f, 'รหัสผ่านต้องยาว 6 ตัวขึ้นไป', 'password');
+    if (f.password.value !== f.password2.value) return formErr(f, 'ยืนยันรหัสผ่านไม่ตรงกัน พิมพ์ใหม่อีกครั้ง', 'password2');
+    if (f.name.value.trim().length < 2) return formErr(f, 'ใส่ชื่อ–นามสกุล เพื่อให้ครูรู้ว่าเป็นบัญชีของใคร', 'name');
+    formErr(f, '');
+    busy(f, async () => { try { await AUTH.register({ username: u, password: f.password.value, name: f.name.value.trim(), room: f.room.value.trim(), no: f.no.value.trim(), remember: f.remember.checked }); done(); } catch (err) { formErr(f, err.message, /ชื่อผู้ใช้/.test(err.message) ? 'username' : null); } });
+  };
+
+  function showApp() {
+    $('#gate').hidden = true; $('#appg').hidden = false;
+    const srv = SRV();
+    $('#menubtn').hidden = !srv; $('#pu').hidden = !srv; if (srv) $('#pu').textContent = '@' + AUTH.user.username;
+    if (srv) { $('#foot').textContent = 'เรียนต่อได้ทุกเครื่อง · ใช้เครื่องร่วมกัน อย่าลืมออกจากระบบ'; rs.dataset.lb = 'ล้างความก้าวหน้าของบัญชีนี้'; rs.innerHTML = I('reset') + rs.dataset.lb; }
+    render();
+  }
+  function showGate() { $('#foot').textContent = 'บันทึกไว้ในบัญชี เรียนต่อได้ทุกเครื่อง'; $('#gate').hidden = false; $('#appg').hidden = true; $('#contw').hidden = true; $('#hero').hidden = false; $('#start').hidden = true; ICON.hydrate(document.body); if (safeNext()) $('#lh').textContent = 'เข้าสู่ระบบก่อนเรียนต่อ'; }
+  addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });   // กลับมาจากหน้าบทเรียนด้วยปุ่มย้อนกลับ: โหลดความก้าวหน้าล่าสุด
+  AUTH.ready.then(() => { if (AUTH.mode === 'server' && !AUTH.user) showGate(); else showApp(); });
+})();
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+</body>
+</html>

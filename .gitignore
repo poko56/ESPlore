@@ -1,0 +1,10 @@
+.DS_Store
+node_modules/
+*.db
+*.db-*
+*.sqlite*
+.env
+.env.*
+testpw*
+.claude/
+presentation-notes.md

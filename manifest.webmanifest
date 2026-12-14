@@ -1,0 +1,16 @@
+{
+  "name": "ESPlore ห้องแล็บไฟฟ้าและ ESP32 สามมิติ",
+  "short_name": "ESPlore",
+  "description": "สื่อการสอนห้องแล็บไฟฟ้าและ ESP32 สามมิติ สำหรับนักเรียน ปวช.",
+  "lang": "th",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#cc4a0a",
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "img/esplore-mark.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

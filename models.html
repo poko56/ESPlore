@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>คลังโมเดล 3 มิติ · ESPlore</title>
+<link rel="icon" href="img/esplore-mark.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#cc4a0a">
+<meta name="claude:search" content="คลังโมเดลสามมิติของอุปกรณ์อิเล็กทรอนิกส์สำหรับห้องแล็บ ESP32 ระดับ ปวช. วางบนแผ่นรองโต๊ะช่าง หมุน ซูม และดูการจำลองการทำงานได้ทีละชิ้น มีบอร์ด ESP32 เบรดบอร์ด LED ตัวต้านทาน เซนเซอร์ DHT11 HC-SR04 PIR MQ-2 รีเลย์ เซอร์โว จอ OLED LCD และมัลติมิเตอร์ พร้อมข้อมูลการต่อกับ ESP32. A 3D electronics parts library and component viewer, like an interactive parts catalog.">
+<link rel="stylesheet" href="css/fonts.css?v=1">
+<style>
+/* VOICE everyday learning tool for vocational students and their teachers: practical, precise, workshop-proud
+   IDEA a technician's parts drawer laid out on an ESD bench mat, every part at true scale
+   PICTURE the live 3D bench filling the centre; one part flown in close, labelled and working
+   COLOUR PCB blue rail, ink on white panels, copper accent from pads, LED red only for warnings
+   TYPE Kanit for headings, IBM Plex Sans Thai for text, Plex Mono for codes
+   LAYOUT laptop: blue parts rail | 3D bench with toolbar | spec sheet; phone: bench first, then rail chips, then sheet */
+:root{color-scheme:light;
+--bg:#ffffff;--panel:#fff7f1;--line:#f0e3d8;--ink:#231c17;--mute:#6e625a;
+--side:#cc4a0a;--sidehi:#f06d17;--acc:#cc4a0a;--acc2:#f47b20;
+--cu:#b4620f;--red:#c62a21;--ok:#1d7a3e;--stage:#e7e2de}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;display:grid;grid-template-columns:270px minmax(0,1fr) 360px;overflow:hidden}
+h1,h2,h3{font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-weight:600;letter-spacing:-.01em;line-height:1.1;margin:0}
+button{font:inherit;color:inherit}
+.side{background:var(--side);color:#fff;display:flex;flex-direction:column;min-height:0}
+.brand{padding:22px 20px 14px}
+.brand h1{font-size:30px}
+.brand p{margin:6px 0 0;font-size:14px;opacity:.85}
+.brand .go{display:inline-flex;align-items:center;margin-top:10px;background:#fff;color:#14336e;font-weight:700;border-radius:10px;padding:8px 14px;text-decoration:none;min-height:44px}
+.brand .go:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.search{display:block;padding:0 16px 12px}
+.search input{width:100%;font:inherit;font-size:16px;padding:10px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;min-height:44px}
+.search input::placeholder{color:rgba(255,255,255,.7)}
+.search input:focus{outline:2px solid #fff;outline-offset:1px}
+.list{overflow:auto;padding:0 10px 20px;flex:1}
+.list section{margin-top:8px}
+.list h3{font-size:16px;padding:10px 10px 6px;display:flex;justify-content:space-between;opacity:.9}
+.list h3 span{font-family:"IBM Plex Mono",monospace;font-size:13px;opacity:.75}
+.it{display:block;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:8px 10px;cursor:pointer;min-height:44px}
+.it b{display:block;font-weight:600;font-size:15px;line-height:1.3}
+.it small{display:block;font-size:13px;opacity:.72;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it:hover{background:var(--sidehi)}
+.it:focus-visible{outline:2px solid #fff}
+.it.on{background:#fff;color:#14336e}
+.it.on small{opacity:.8}
+.empty{padding:12px;font-size:14px}
+main{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;border-right:1px solid var(--line)}
+.stage{position:relative;background:var(--stage);overflow:hidden;min-height:300px}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hud{position:absolute;left:16px;top:14px;background:color-mix(in srgb,var(--bg) 88%,transparent);border:1px solid var(--line);border-radius:12px;padding:10px 14px;max-width:min(520px,calc(100% - 32px));pointer-events:none}
+.hud h2{font-size:24px}
+.hud p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.labs{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lab{position:absolute;left:0;top:0;width:0;height:0;transition:opacity .15s;--lift:0px}
+.lab span{position:absolute;left:-8px;bottom:calc(18px + var(--lift));white-space:nowrap;font-size:13px;font-weight:600;color:#fff;background:rgba(17,22,28,.88);padding:3px 9px;border-radius:6px}
+.lab::before{content:"";position:absolute;left:-1px;bottom:0;width:2px;height:calc(18px + var(--lift));background:#fff;box-shadow:0 0 0 1px rgba(17,22,28,.35)}
+.lab::after{content:"";position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--cu);box-shadow:0 0 0 2px #fff}
+.tip{position:absolute;left:0;top:0;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--line);font-size:14px;font-weight:600;padding:4px 10px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.load{position:absolute;inset:0;display:grid;place-content:center;gap:8px;text-align:center;background:var(--stage);padding:20px}
+.load b{font-family:Kanit,sans-serif;font-size:24px;font-weight:600}
+.load span{font-size:14px;color:var(--mute)}
+.load i{display:block;width:min(320px,70vw);height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px auto 0}
+.load i b{display:block;height:100%;width:0;background:var(--cu);transition:width .2s}
+.tools{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;background:var(--bg);border-top:1px solid var(--line)}
+.tools button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:8px}
+.tools button:hover{border-color:var(--mute)}
+.tools button:focus-visible{outline:2px solid var(--side);outline-offset:2px}
+.tools .tg[aria-pressed=true]{background:var(--side);border-color:var(--side);color:#fff}
+.tools svg{width:18px;height:18px}
+.tools .sp{flex:1}
+.info{overflow:auto;padding:22px 22px 30px;background:var(--bg)}
+.info h2{font-size:28px;text-wrap:balance}
+.info .cat{margin:0 0 6px;font-size:14px;font-weight:600;color:var(--cu)}
+.info .en{margin:4px 0 0;font-size:14px;color:var(--mute);font-family:"IBM Plex Mono","IBM Plex Sans Thai",monospace}
+.info .lead{margin:14px 0 0}
+.info h4{margin:20px 0 6px;font-size:16px;font-weight:700}
+.spec,.how{margin:0;padding-left:20px}
+.spec li,.how li{margin:4px 0}
+.box{margin-top:16px;border-radius:12px;padding:12px 14px;background:var(--panel);border:1px solid var(--line)}
+.box h4{margin:0 0 4px}
+.box p{margin:0}
+.box.esp{border-left:4px solid var(--ok)}
+.box.warn{border-left:4px solid var(--red)}
+.cats{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.cats span{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px}
+.cats b{font-family:"IBM Plex Mono",monospace;color:var(--cu)}
+@media(max-width:1180px){body{grid-template-columns:230px minmax(0,1fr) 320px}}
+@media(max-width:940px){
+html,body{height:auto}
+body{display:block;overflow:visible}
+main{border:0}
+.stage{height:min(64svh,560px)}
+.side{display:block}
+.brand{padding:16px 16px 8px}
+.brand h1{font-size:24px}
+.list{display:flex;gap:6px;overflow-x:auto;padding:0 16px 14px;scroll-snap-type:x proximity}
+.list section{display:contents}
+.list h3{display:none}
+.it{flex:none;width:auto;max-width:240px;background:var(--sidehi);scroll-snap-align:start}
+.it small{display:none}
+.info{padding:18px 16px 40px}
+.hud{display:none}
+}
+@media(prefers-reduced-motion:reduce){.lab{transition:none}}
+.brand .home{display:inline-block;color:var(--mute);text-decoration:none;font-size:14px;margin-bottom:6px}.brand .home:hover{color:var(--acc)}
+</style>
+</head>
+<body>
+<nav class="side" aria-label="รายการชิ้นส่วน">
+  <div class="brand"><a class="home" href="index.html">← หน้าแรก</a><h1>คลังโมเดล 3D</h1><p>ชิ้นส่วนสำหรับห้องแล็บ ESP32 และแซนด์บ็อกซ์ ปวช.</p><a class="go" href="sandbox.html">เปิดแซนด์บ็อกซ์ต่อวงจร →</a></div>
+  <label class="search"><input id="q" type="search" placeholder="ค้นหา เช่น LED, เซนเซอร์" aria-label="ค้นหาชิ้นส่วน"></label>
+  <div id="list" class="list"></div>
+</nav>
+<main>
+  <div class="stage" id="stage">
+    <canvas id="cv" aria-label="โต๊ะปฏิบัติงานสามมิติ"></canvas>
+    <div id="labs" class="labs"></div>
+    <div id="tip" class="tip" hidden></div>
+    <div class="hud"><h2 id="hname">โต๊ะรวมอุปกรณ์</h2><p id="hsub">กำลังเตรียมชิ้นส่วน</p></div>
+    <div id="load" class="load"><b>กำลังจัดโต๊ะปฏิบัติงาน</b><span id="loadn">โหลดเครื่องมือ 3 มิติ</span><i><b id="loadbar"></b></i></div>
+  </div>
+  <div class="tools">
+    <button id="bAll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>ภาพรวมโต๊ะ</button>
+    <button id="bPrev" aria-label="ชิ้นก่อนหน้า"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button id="bNext" aria-label="ชิ้นถัดไป"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 5l7 7-7 7"/></svg></button>
+    <span class="sp"></span>
+    <button class="tg" id="bRot" aria-pressed="true">หมุนอัตโนมัติ</button>
+    <button class="tg" id="bLab" aria-pressed="true">ป้ายกำกับ</button>
+    <button class="tg" id="bDemo" aria-pressed="true">จำลองการทำงาน</button>
+  </div>
+</main>
+<aside class="info" id="info" aria-live="polite"></aside>
+<script src="vendor/three/three.min.js"></script>
+<script src="vendor/three/OrbitControls.js"></script>
+<script src="vendor/three/RoomEnvironment.js"></script>
+<script src="vendor/three/RoundedBoxGeometry.js"></script>
+<script>if(!window.THREE){document.getElementById('loadn').textContent='โหลดเครื่องมือ 3 มิติไม่สำเร็จ ตรวจการเชื่อมต่ออินเทอร์เน็ตแล้วรีเฟรชหน้า'}</script>
+<script src="js/kit.js?v=8"></script>
+<script src="js/models1.js?v=8"></script>
+<script src="js/models2.js?v=10"></script>
+<script src="js/models3.js?v=1"></script>
+<script src="js/models4.js?v=1"></script>
+<script src="js/app.js?v=9"></script>
+<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+</body>
+</html>

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>หลักการสอนเบื้องหลัง ESPlore · ESPlore</title>
+<link rel="icon" href="img/esplore-mark.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#cc4a0a">
+<link rel="stylesheet" href="css/fonts.css?v=1">
+<link rel="stylesheet" href="css/ui.css?v=15">
+<style>
+/* VOICE  สำหรับครู: อ่านเร็ว หยิบไปเขียนแผนการสอนหรือวิจัยในชั้นเรียนได้ทันที
+   IDEA   แผนผังหนึ่งบทเรียน → หลักแต่ละข้อ (ใน ESPlore ใช้ตรงไหน) → เอกสารอ้างอิงแบบ APA
+   COLOUR ขาว + ส้มเดียวกับหน้าแรก, ป้ายอ้างอิงเป็นลิงก์สีส้ม
+   TYPE   Kanit หัวข้อ, IBM Plex Sans Thai เนื้อความ, ขนาด 13 14 16 18 22 + หัวหน้า */
+:root{color-scheme:light;--bg:#ffffff;--panel:#fff7f1;--line:#f0e3d8;--ink:#231c17;--mute:#6e625a;--acc:#cc4a0a;--acc2:#f47b20;--accsoft:#fff0e4;--ok:#1d7a3e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans Thai",system-ui,sans-serif}
+h1,h2,h3{font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-weight:600;letter-spacing:-.01em;line-height:1.3;margin:0}
+p{margin:0}
+a{color:var(--acc)}
+a:focus-visible{outline:none;box-shadow:var(--focus);border-radius:4px}
+.i{width:1.2em;height:1.2em;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.22em}
+.wrap{max-width:1000px;margin:0 auto;padding:0 var(--s5)}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:var(--s3);min-height:64px}
+.logo{display:flex;align-items:center;gap:var(--s3);text-decoration:none;color:inherit;border-radius:var(--r2)}
+.lm{width:40px;height:40px;flex:none}
+.wm{font:700 24px/1 Kanit,"IBM Plex Sans Thai",sans-serif;color:var(--ink)}
+.wm b{color:var(--acc);font-weight:700}
+header p{font-size:13px;color:var(--mute);margin-top:3px}
+.sp{flex:1}
+.back{display:inline-flex;align-items:center;gap:var(--s2);min-height:44px;padding:4px 14px;border:1px solid var(--line);border-radius:var(--r2);text-decoration:none;color:var(--ink);font-weight:600;font-size:14px}
+.back:hover{border-color:var(--acc2);color:var(--acc)}
+main{padding:var(--s6) 0 64px}
+.top h2{font-size:30px}
+.top .lead{margin-top:var(--s3);max-width:720px;color:var(--mute);font-size:17px}
+.jump{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s4)}
+.jump a{display:inline-flex;align-items:center;gap:6px;font-size:14px;padding:4px 12px;border-radius:999px;background:var(--accsoft);text-decoration:none;color:var(--acc);font-weight:600;min-height:36px}
+section{margin-top:48px}
+section>h2{font-size:22px;display:flex;align-items:center;gap:var(--s2)}
+section>h2 .i{color:var(--acc)}
+section>.sub{color:var(--mute);margin-top:6px;font-size:15px;max-width:720px}
+/* แผนผังหนึ่งบท */
+.flow{list-style:none;margin:var(--s5) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s3);counter-reset:f}
+.flow li{border:1px solid var(--line);border-radius:var(--r3);padding:var(--s3) var(--s4);background:var(--bg);counter-increment:f;position:relative}
+.flow li::before{content:counter(f);position:absolute;top:12px;right:14px;font:600 13px Kanit,sans-serif;color:var(--mute)}
+.flow .fh{display:flex;align-items:center;gap:var(--s2);font:600 16px Kanit,"IBM Plex Sans Thai",sans-serif;padding-right:20px}
+.flow .fh .i{color:var(--acc);width:22px;height:22px}
+.flow p{font-size:14px;color:var(--mute);margin-top:4px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:var(--s2)}
+.tags a{font-size:13px;padding:1px 10px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.tags a:hover{border-color:var(--acc2);color:var(--acc)}
+/* หลักแต่ละข้อ */
+.grp{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4);margin-top:var(--s5)}
+.pr{border:1px solid var(--line);border-radius:var(--r3);padding:var(--s4) var(--s5);background:var(--bg);scroll-margin-top:16px}
+.pr:target{border-color:var(--acc2);box-shadow:0 0 0 3px var(--accsoft)}
+.pr h3{font-size:18px}
+.pr .en{display:block;font:500 13px "IBM Plex Sans Thai",sans-serif;color:var(--mute);margin-top:2px;letter-spacing:0}
+.pr dl{margin:var(--s3) 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px var(--s3);font-size:15px}
+.pr dt{font-weight:600;color:var(--mute);white-space:nowrap}
+.pr dd{margin:0}
+.pr dt.use{color:var(--acc)}
+.cite{margin-top:var(--s3);font-size:14px;color:var(--mute)}
+.cite a{text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--acc) 35%,transparent)}
+.cite a:hover{border-bottom-color:var(--acc)}
+/* หมายเหตุ */
+.note{margin-top:var(--s5);background:var(--panel);border:1px solid var(--line);border-radius:var(--r3);padding:var(--s4) var(--s5);display:flex;gap:var(--s3);font-size:15px}
+.note .i{color:var(--acc);width:22px;height:22px;margin-top:2px}
+/* อ้างอิง */
+.refs h3{font-size:16px;margin-top:var(--s5);color:var(--mute)}
+.refs ol{list-style:none;margin:var(--s3) 0 0;padding:0;font-size:15px}
+.refs li{padding:8px 0 8px 2.2em;text-indent:-2.2em;border-top:1px solid var(--line);scroll-margin-top:16px}
+.refs li:target{background:var(--accsoft)}
+.refs li a{word-break:break-all}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+.fbar{display:flex;align-items:center;gap:var(--s5);padding:var(--s5)}
+.fbar p{flex:1;text-align:right}
+.flogo{display:flex;align-items:center;gap:var(--s4);flex:none}
+.flogo img{width:auto;display:block}
+.flogo img:first-child{height:56px}.flogo img:last-child{height:30px}
+.flogo .vr{width:1px;height:40px;background:var(--line)}
+@media (max-width:860px){.flow{grid-template-columns:1fr 1fr}.grp{grid-template-columns:1fr}}
+@media (max-width:560px){.wrap{padding:0 var(--s4)}.flow{grid-template-columns:1fr}.top h2{font-size:24px}.pr{padding:var(--s4)}.pr dl{grid-template-columns:1fr}.pr dt{margin-top:4px}.fbar{flex-direction:column;align-items:flex-start}.fbar p{text-align:left}header p{display:none}}
+@media print{header .back,.jump{display:none}.pr,.flow li{break-inside:avoid}a{color:inherit}main{padding-top:0}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="index.html"><img class="lm" src="img/esplore-mark.svg" alt="" width="40" height="40"><span><h1 class="wm"><b>ESP</b>lore</h1><p>ห้องแล็บไฟฟ้าและ ESP32 สามมิติ สำหรับ ปวช.</p></span></a><span class="sp"></span>
+  <a class="back" href="index.html"><span data-i="left"></span>หน้าแรก</a>
+</div></header>
+
+<main class="wrap">
+  <div class="top">
+    <h2>หลักการสอนเบื้องหลัง ESPlore</h2>
+    <p class="lead">ทุกขั้นในบทเรียนออกแบบจากงานวิจัยด้านการเรียนรู้ หน้านี้บอกว่าใช้หลักอะไร อยู่ตรงไหนในบทเรียน และอ้างอิงจากงานใด ครูนำไปเขียนแผนการสอนหรือทำวิจัยในชั้นเรียนได้</p>
+    <nav class="jump" aria-label="ไปยังหัวข้อ">
+      <a href="#flow"><span data-i="flag"></span>ลำดับในหนึ่งบท</a>
+      <a href="#g-load"><span data-i="eye"></span>ลดภาระสมอง</a>
+      <a href="#g-mem"><span data-i="reset"></span>จำได้นาน</a>
+      <a href="#g-act"><span data-i="users"></span>ลงมือและคุยกัน</a>
+      <a href="#g-job"><span data-i="wrench"></span>งานจริงของช่าง</a>
+      <a href="#refs"><span data-i="book"></span>เอกสารอ้างอิง</a>
+    </nav>
+  </div>
+
+  <section id="flow">
+    <h2><span data-i="flag"></span>ลำดับในหนึ่งบท</h2>
+    <p class="sub">เรียงตามเหตุการณ์การสอน 9 ขั้นของ Gagné (<a href="#r-gagne1985">Gagné, 1985</a>) แตะป้ายเพื่อดูหลักที่ใช้</p>
+    <ol class="flow">
+      <li><div class="fh"><span data-i="chat"></span>ลูกค้านำงานมาซ่อม</div><p>เปิดบทด้วยปัญหาจริง ตัวละครพูดด้วยเสียง</p>
+        <div class="tags"><a href="#p-anchor">งานจริง</a><a href="#p-voice">เสียงคนจริง</a></div></li>
+      <li><div class="fh"><span data-i="reset"></span>อุ่นเครื่อง</div><p>3 ข้อจากบทก่อน ไม่คิดคะแนน</p>
+        <div class="tags"><a href="#p-review">ทวนก่อนเริ่ม</a><a href="#p-space">เว้นระยะ สลับหัวข้อ</a></div></li>
+      <li><div class="fh"><span data-i="pencil"></span>ทดสอบก่อนเรียน</div><p>ลองตอบก่อน ใช้เทียบกับหลังเรียน</p>
+        <div class="tags"><a href="#p-pretest">ทดสอบก่อนเรียน</a></div></li>
+      <li><div class="fh"><span data-i="film"></span>คลิปสามมิติ</div><p>ฉากสั้น บรรยายด้วยเสียง กล้องพาไปจุดสำคัญ</p>
+        <div class="tags"><a href="#p-multi">ภาพคู่เสียง</a><a href="#p-segment">แบ่งช่วงสั้น</a></div></li>
+      <li><div class="fh"><span data-i="target"></span>ภารกิจลงมือ</div><p>ต่อวงจร วัดค่าจริง ทีละข้อ มีคำใบ้</p>
+        <div class="tags"><a href="#p-active">ลงมือทำ</a><a href="#p-scaffold">ค้ำยันแล้วค่อยปล่อย</a></div></li>
+      <li><div class="fh"><span data-i="eye"></span>ทาย–ลอง–อธิบาย</div><p>ทายผลก่อน แล้วลองบนโต๊ะ</p>
+        <div class="tags"><a href="#p-poe">POE</a><a href="#p-misc">ความเข้าใจผิด</a></div></li>
+      <li><div class="fh"><span data-i="users"></span>โหวต–คุย–โหวตใหม่</div><p>ตอบเอง อธิบายให้เพื่อน แล้วตอบใหม่</p>
+        <div class="tags"><a href="#p-peer">Peer Instruction</a></div></li>
+      <li><div class="fh"><span data-i="award"></span>แบบฝึกและสอบท้ายบท</div><p>เฉลยทันที ผ่านที่ 80% สอบใหม่ได้</p>
+        <div class="tags"><a href="#p-retrieval">ฝึกดึงความจำ</a><a href="#p-mastery">เรียนจนรอบรู้</a></div></li>
+      <li><div class="fh"><span data-i="flag"></span>ปิดบท 3-2-1</div><p>เขียนสรุปเอง ได้บัตรสรุปผลส่งครู</p>
+        <div class="tags"><a href="#p-self">อธิบายด้วยตัวเอง</a><a href="#p-motiv">แรงจูงใจ</a></div></li>
+    </ol>
+  </section>
+
+  <section id="g-load">
+    <h2><span data-i="eye"></span>ลดภาระสมอง เห็นและฟังพร้อมกัน</h2>
+    <div class="grp">
+      <article class="pr" id="p-load">
+        <h3>ภาระทางปัญญา<span class="en">Cognitive Load Theory</span></h3>
+        <dl><dt>หลักคิด</dt><dd>ความจำใช้งานรับเรื่องใหม่ได้ทีละน้อย ถ้าจอรกหรือต้องค้นหาเอง แรงสมองจะหมดไปกับสิ่งที่ไม่ใช่เนื้อหา</dd>
+          <dt class="use">ใน ESPlore</dt><dd>หนึ่งขั้นหนึ่งเรื่อง ภารกิจโชว์ทีละข้อพร้อมจุดบอกความคืบหน้า คำสั่งสั้นไม่เกินบรรทัดเดียว เหตุผลขึ้นหลังทำเสร็จ</dd></dl>
+        <p class="cite">อ้างอิง: <a href="#r-sweller1988">Sweller, 1988</a> · <a href="#r-mayer2021">Mayer, 2021</a></p>
+      </article>
+      <article class="pr" id="p-segment">
+        <h3>แบ่งช่วงสั้น ผู้เรียนคุมจังหวะเอง<span class="en">Segmenting principle</span></h3>
+        <dl><dt>หลักคิด</dt><dd>แบ่งเนื้อหาเป็นช่วงสั้นแล้วให้ผู้เรียนกดไปต่อเอง เข้าใจลึกกว่าดูยาวรวดเดียว</dd>
+          <dt class="use">ใน ESPlore</dt><dd>บทสนทนาขึ้นทีละประโยคด้วยปุ่ม "อ่านต่อ" คลิปแบ่งเป็นฉากสั้น หยุด ย้อน เล่นซ้ำได้</dd></dl>
+        <p class="cite">อ้างอิง: <a href="#r-mayer2001">Mayer &amp; Chandler, 2001</a></p>
+      </article>
+      <article class="pr" id="p-multi">
+        <h3>ภาพคู่เสียง<span class="en">Multimedia, modality &amp; signaling · Dual coding</span></h3>
+        <dl><dt>หลักคิด</dt><dd>คำพูดคู่กับภาพช่วยสร้างความเข้าใจได้สองช่องทาง ขณะดูภาพ เสียงบรรยายดีกว่าตัวหนังสือเต็มจอ และการชี้จุดสำคัญช่วยให้มองถูกที่</dd>
+          <dt class="use">ใน ESPlore</dt><dd>คลิปสามมิติบรรยายด้วยเสียง กล้องบินไปยังจุดที่พูดถึงและมีไฮไลต์ ซับไทยเปิด–ปิดได้</dd></dl>
+        <p class="cite">อ้างอิง: <a href="#r-mayer2021">Mayer, 2021</a> · <a href="#r-paivio1986">Paivio, 1986</a></p>
+      </article>
+      <article class="pr" id="p-voice">
+        <h3>เสียงคนจริง ภาษาเป็นกันเอง<span class="en">Voice &amp; personalization principles</span></h3>
+        <dl><dt>หลักคิด</dt><dd>ผู้เรียนเข้าใจได้ดีกว่าเมื่อฟังเสียงที่เป็นธรรมชาติแบบคน มากกว่าเสียงหุ่นยนต์ และเมื่อบทพูดเป็นภาษาคุยกันมากกว่าภาษาทางการ</dd>
+          <dt class="use">ใน ESPlore</dt><dd>ลูกค้า (ป้า ลุง) และครูช่างพูดด้วยเสียงสังเคราะห์ที่ใกล้เสียงคน (ElevenLabs) ใส่อารมณ์ตามเรื่อง เช่น กังวล สงสัย ดีใจ บทพูดใช้ภาษาพูดแบบคุยกัน</dd></dl>
+        <p class="cite">อ้างอิง: <a href="#r-mayer2003">Mayer, Sobko, &amp; Mautone, 2003</a> · <a href="#r-moreno2000">Moreno &amp; Mayer, 2000</a></p>
+      </article>
+      <article class="pr" id="p-udl">
+        <h3>หลายช่องทาง ทุกคนเข้าถึงได้<span class="en">Universal Design for Learning</span></h3>
+        <dl><dt>หลักคิด</dt><dd>ให้รับข้อมูลได้หลายทางและควบคุมการเรียนเองได้ ผู้เรียนที่ต่างกันจึงเข้าถึงเนื้อหาเดียวกันได้</dd>
+          <dt class="use">ใน ESPlore</dt><dd>มีทั้งเสียง ภาพ และตัวหนังสือ เปิด–ปิดเสียงและซับได้ ไอคอนคู่คำ ปุ่มใหญ่พอแตะ ใช้คีย์บอร์ดได้</dd></dl>
+        <p class="cite">อ้างอิง: <a href="#r-cast2018">CAST, 2018</a></p>
+      </article>
+    </div>
+  </section>
+
+  <section id="g-mem">
+    <h2><span data-i="reset"></span>จำได้นาน ดึงออกมาใช้ได้</h2>
+    <div class="grp">
+      <article class="pr" id="p-review">
+        <h3>ทวนก่อนเริ่มบทใหม่<span class="en">Daily review · Stimulating recall of prior learning</span></h3>
+        <dl><dt>หลักคิด</dt><dd>เริ่มคาบด้วยการทวนสั้น ๆ ช่วยดึงความรู้เดิมขึ้นมาเชื่อมกับเรื่องใหม่</dd>
+          <dt class="use">ใน ESPlore</dt><dd>ขั้น "อุ่นเครื่อง" ต้นบทที่ 1–5 ถาม 3 ข้อจากบทก่อน เฉลยทันที ไม่คิดคะแนน</dd></dl>
+        <p class="cite">อ้างอิง: <a href="#r-rosenshine2012">Rosenshine, 2012</a> · <a href="#r-gagne1985">Gagné, 1985</a></p>
+      </article>
+      <article class="pr" id="p-space">
+        <h3>เว้นระยะและสลับหัวข้อ<span class="en">Spacing &amp; interleaving</span></h3>
+        <dl><dt>หลักคิด</dt><dd>ทบทวนห่างกันเป็นระยะ และคละหัวข้อ ทำให้จำได้นานกว่าการทวนติดกันทีละเรื่อง</dd>
+          <dt class="use">ใน ESPlore</dt><dd>อุ่นเครื่องดึง 2 ข้อจากบทที่แล้ว และ 1 ข้อจากบทที่เก่ากว่า สุ่มต่างกันในแต่ละคน</dd></dl>
+        <p class="cite">อ้างอิง: <a href="#r-cepeda2006">Cepeda et al., 2006</a> · <a href="#r-rohrer2007">Rohrer &amp; Taylor, 2007</a> · <a href="#r-dunlosky2013">Dunlosky et al., 2013</a></p>
+      </article>
+      <article class="pr" id="p-pretest">
+        <h3>ทดสอบก่อนเรียน<span class="en">Pretesting effect</span></h3>
+        <dl><dt>หลักคิด</dt><dd>ลองตอบก่อนเรียน แม้ตอบผิด ก็ช่วยให้จำคำตอบที่ถูกได้ดีขึ้นเมื่อได้เรียนเรื่องนั้น</dd>
+          <dt class="use">ใน ESPlore</dt><dd>5 ข้อก่อนเรียน ไม่มีผลต่อคะแนน คะแนนนี้ขึ้นบนบัตรสรุปผลคู่กับคะแนนหลังเรียน</dd></dl>
+        <p class="cite">อ้างอิง: <a href="#r-richland2009">Richland, Kornell, &amp; Kao, 2009</a></p>
+      </article>
+      <article class="pr" id="p-retrieval">
+        <h3>ฝึกดึงความจำ<span class="en">Retrieval practice (testing effect)</span></h3>
+        <dl><dt>หลักคิด</dt><dd>การทำแบบทดสอบเป็นการเรียนด้วย ดึงความรู้ออกมาบ่อย ๆ จำได้นานกว่าการอ่านซ้ำ</dd>
+          <dt class="use">ใน ESPlore</dt><dd>แบบฝึกกลางบท และสอบท้ายบท 10 ข้อที่สุ่มจากคลังข้อสอบ สอบใหม่จะได้ข้อชุดใหม่</dd></dl>
+        <p class="cite">อ้างอิง: <a href="#r-roediger2006">Roediger &amp; Karpicke, 2006</a> · <a href="#r-dunlosky2013">Dunlosky et al., 2013</a></p>
+      </article>
+    </div>
+  </section>
+
+  <section id="g-act">
+    <h2><span data-i="users"></span>ลงมือ คิด คุย แก้ความเข้าใจผิด</h2>
+    <div class="grp">
+      <article class="pr" id="p-active">
+        <h3>เรียนแบบลงมือทำ<span class="en">Active learning · Experiential learning</span></h3>
+        <dl><dt>หลักคิด</dt><dd>ผู้เรียนที่ได้ลงมือและคิดระหว่างเรียน ทำคะแนนได้ดีกว่าและสอบตกน้อยกว่าการฟังบรรยายอย่างเดียว</dd>
+          <dt class="use">ใน ESPlore</dt><dd>ทุกบทมีภารกิจต่อวงจรและวัดค่าบนโต๊ะสามมิติ ระบบตรวจจากวงจรที่ต่อจริง ไม่ใช่จากการกดเลือกคำตอบ</dd></dl>
+        <p class="cite">อ้างอิง: <a href="#r-freeman2014">Freeman et al., 2014</a> · <a href="#r-kolb1984">Kolb, 1984</a></p>
+      </article>
+      <article class="pr" id="p-poe">
+        <h3>ทาย–ลอง–อธิบาย<span class="en">Predict–Observe–Explain (POE)</span></h3>
+        <dl><dt>หลักคิด</dt><dd>ให้ทายผลก่อนทดลอง ผู้เรียนจะเห็นว่าสิ่งที่คิดกับสิ่งที่เกิดจริงต่างกันตรงไหน แล้วปรับความเข้าใจเอง</dd>
+          <dt class="use">ใน ESPlore</dt><dd>เช่น กลับขั้ว LED หรือสั่ง HIGH แล้ววัดแรงดัน ทายก่อน ลองบนโต๊ะ แล้วเลือกคำอธิบาย</dd></dl>
+        <p class="cite">อ้างอิง: <a href="#r-white1992">White &amp; Gunstone, 1992</a></p>
+      </article>
+      <article class="pr" id="p-misc">
+        <h3>เจาะความเข้าใจผิดเรื่องวงจร<span class="en">Conceptual change in electric circuits</span></h3>
+        <dl><dt>หลักคิด</dt><dd>ผู้เรียนมักคิดว่ากระแส "ถูกใช้หมด" เมื่อผ่านหลอด หรือแบตจ่ายกระแสเท่าเดิมเสมอ ต้องเจอสถานการณ์ที่ความคิดเดิมใช้ไม่ได้</dd>
+          <dt class="use">ใน ESPlore</dt><dd>ตัวเลือกผิดมาจากความเข้าใจผิดที่พบบ่อย และภารกิจให้วัดพิสูจน์ เช่น กระแสดวงแรกกับดวงสุดท้ายในวงจรอนุกรมเท่ากัน</dd></dl>
+        <p class="cite">อ้างอิง: <a href="#r-mcdermott1992">McDermott &amp; Shaffer, 1992</a> · <a href="#r-shipstone1984">Shipstone, 1984</a></p>
+      </article>
+      <article class="pr" id="p-peer">
+        <h3>โหวต–คุย–โหวตใหม่<span class="en">Peer Instruction · Think–Pair–Share</span></h3>
+        <dl><dt>หลักคิด</dt><dd>ให้ทุกคนตอบเองก่อน แล้วอธิบายเหตุผลให้เพื่อนฟัง แล้วตอบใหม่ ความเข้าใจเชิงแนวคิดเพิ่มขึ้นชัดเจน</dd>
+          <dt class="use">ใน ESPlore</dt><dd>ขั้นโหวตทุกบท ครูให้ชูนิ้วพร้อมกัน คุยกับเพื่อนข้าง ๆ แล้วโหวตใหม่</dd></dl>
+        <p class="cite">อ้างอิง: <a href="#r-mazur1997">Mazur, 1997</a> · <a href="#r-crouch2001">Crouch &amp; Mazur, 2001</a> · <a href="#r-lyman1981">Lyman, 1981</a></p>
+      </article>
+      <article class="pr" id="p-self">
+        <h3>อธิบายด้วยตัวเองและสะท้อนคิด<span class="en">Self-explanation · Reflection</span></h3>
+        <dl><dt>หลักคิด</dt><dd>การอธิบายเหตุผลด้วยคำของตัวเอง และทบทวนว่าได้อะไร ช่วยให้เข้าใจลึกและนำไปใช้ต่อได้</dd>
+          <dt class="use">ใน ESPlore</dt><dd>ปิดบทด้วย 3-2-1: 3 สิ่งที่ได้เรียนรู้ 2 สิ่งที่จะนำไปใช้ 1 คำถามที่ยังสงสัย</dd></dl>
+        <p class="cite">อ้างอิง: <a href="#r-chi1994">Chi et al., 1994</a> · <a href="#r-kolb1984">Kolb, 1984</a></p>
+      </article>
+    </div>
+  </section>
+
+  <section id="g-job">
+    <h2><span data-i="wrench"></span>งานจริงของช่าง ทีละขั้น จนทำได้เอง</h2>
+    <div class="grp">
+      <article class="pr" id="p-anchor">
+        <h3>เรียนจากงานจริง<span class="en">Anchored instruction · Situated learning · Problem-centered</span></h3>
+        <dl><dt>หลักคิด</dt><dd>ความรู้ที่เรียนในบริบทงานจริงถูกนำไปใช้ได้ดีกว่า และผู้เรียนเห็นว่าเรียนไปทำไม</dd>
+          <dt class="use">ใน ESPlore</dt><dd>ทุกบทเริ่มจากลูกค้านำงานมา เช่น ไฟฉายของป้าสมศรี ไฟประดับร้านกาแฟ สวนของลุงบุญ และจบด้วยการส่งมอบงาน</dd></dl>
+        <p class="cite">อ้างอิง: <a href="#r-ctgv1990">CTGV, 1990</a> · <a href="#r-lave1991">Lave &amp; Wenger, 1991</a> · <a href="#r-merrill2002">Merrill, 2002</a></p>
+      </article>
+      <article class="pr" id="p-scaffold">
+        <h3>ค้ำยันแล้วค่อยปล่อย<span class="en">Scaffolding · Demonstration → application</span></h3>
+        <dl><dt>หลักคิด</dt><dd>ช่วยมากตอนเริ่ม แล้วลดความช่วยเหลือลงทีละขั้นจนผู้เรียนทำได้เอง</dd>
+          <dt class="use">ใน ESPlore</dt><dd>คลิปสาธิต → ภารกิจที่มีคำใบ้เป็นขั้น → ภารกิจท้าทายที่ไม่มีคำใบ้ (เลือกทำได้)</dd></dl>
+        <p class="cite">อ้างอิง: <a href="#r-wood1976">Wood, Bruner, &amp; Ross, 1976</a> · <a href="#r-merrill2002">Merrill, 2002</a></p>
+      </article>
+      <article class="pr" id="p-primm">
+        <h3>อ่านโค้ดก่อนเขียน และเขียนเป็นคู่<span class="en">PRIMM · Pair programming</span></h3>
+        <dl><dt>หลักคิด</dt><dd>เริ่มจากทายผลโค้ดที่ใช้งานได้ รัน แล้วแก้และเขียนเอง ลดความกลัวโค้ด การเขียนเป็นคู่ทำให้ผู้เรียนมั่นใจและเรียนต่อมากขึ้น</dd>
+          <dt class="use">ใน ESPlore</dt><dd>บทที่ 4–5 ทายว่าโค้ดทำอะไร รันดู แก้บั๊กที่เตรียมไว้ แล้วเขียนเพิ่ม ครูจัดคู่ คนหนึ่งพิมพ์ อีกคนบอก สลับกัน</dd></dl>
+        <p class="cite">อ้างอิง: <a href="#r-sentance2019">Sentance, Waite, &amp; Kallia, 2019</a> · <a href="#r-mcdowell2006">McDowell et al., 2006</a></p>
+      </article>
+      <article class="pr" id="p-mastery">
+        <h3>เรียนจนรอบรู้ และผลป้อนกลับทันที<span class="en">Mastery learning · Formative feedback</span></h3>
+        <dl><dt>หลักคิด</dt><dd>ตั้งเกณฑ์ชัด บอกทันทีว่าถูกหรือผิดเพราะอะไร และให้แก้ตัวได้ ผู้เรียนส่วนใหญ่จะไปถึงเกณฑ์</dd>
+          <dt class="use">ใน ESPlore</dt><dd>แบบฝึกเฉลยพร้อมเหตุผล สอบท้ายบทผ่านที่ 80% ถ้ายังไม่ผ่าน ระบบบอกขั้นที่ควรทวน แล้วสอบใหม่ด้วยข้อชุดใหม่</dd></dl>
+        <p class="cite">อ้างอิง: <a href="#r-bloom1968">Bloom, 1968</a> · <a href="#r-hattie2007">Hattie &amp; Timperley, 2007</a> · <a href="#r-black1998">Black &amp; Wiliam, 1998</a></p>
+      </article>
+      <article class="pr" id="p-motiv">
+        <h3>แรงจูงใจจากภายใน<span class="en">Self-determination theory</span></h3>
+        <dl><dt>หลักคิด</dt><dd>คนอยากเรียนเมื่อรู้สึกว่าทำได้ ได้เลือกเอง และมีคนเกี่ยวข้องด้วย</dd>
+          <dt class="use">ใน ESPlore</dt><dd>ดาว 3 ดวงบอกความก้าวหน้า เลือกทำภารกิจท้าทายได้เอง ลูกค้าขอบคุณเมื่อส่งงาน ทำงานคู่กับเพื่อน</dd></dl>
+        <p class="cite">อ้างอิง: <a href="#r-ryan2000">Ryan &amp; Deci, 2000</a></p>
+      </article>
+      <article class="pr" id="p-curr">
+        <h3>ตรงกับหลักสูตรฐานสมรรถนะ<span class="en">Competency-based vocational curriculum</span></h3>
+        <dl><dt>หลักคิด</dt><dd>หลักสูตร ปวช. เน้นให้ผู้เรียนทำงานได้จริงตามมาตรฐานอาชีพ และวัดจากการปฏิบัติ</dd>
+          <dt class="use">ใน ESPlore</dt><dd>ภารกิจตรวจจากผลงานที่ทำได้ (วงจรติด ค่าที่วัด โค้ดที่รัน) บัตรสรุปผลมีคะแนนก่อน–หลัง เวลา และคำใบ้ที่ใช้</dd></dl>
+        <p class="cite">อ้างอิง: <a href="#r-vec2562">สำนักงานคณะกรรมการการอาชีวศึกษา, 2567</a></p>
+      </article>
+    </div>
+    <div class="note"><span data-i="info"></span><p>งานวิจัยข้างต้นส่วนใหญ่ทำกับผู้เรียนต่างประเทศ บางชิ้นทำกับนักศึกษามหาวิทยาลัย ผลกับนักเรียน ปวช. อาจต่างไป ครูใช้คะแนนก่อน–หลังเรียนบนบัตรสรุปผลเป็นหลักฐานของห้องตัวเองได้</p></div>
+  </section>
+
+  <section id="refs" class="refs">
+    <h2><span data-i="book"></span>เอกสารอ้างอิง</h2>
+    <h3>ภาษาไทย</h3>
+    <ol>
+      <li id="r-vec2562">สำนักงานคณะกรรมการการอาชีวศึกษา. (2562). <i>หลักสูตรประกาศนียบัตรวิชาชีพ พุทธศักราช 2562</i>. กระทรวงศึกษาธิการ.</li>
+    </ol>
+    <h3>ภาษาอังกฤษ</h3>
+    <ol>
+      <li id="r-black1998">Black, P., &amp; Wiliam, D. (1998). Assessment and classroom learning. <i>Assessment in Education: Principles, Policy &amp; Practice, 5</i>(1), 7–74. <a href="https://doi.org/10.1080/0969595980050102">https://doi.org/10.1080/0969595980050102</a></li>
+      <li id="r-bloom1968">Bloom, B. S. (1968). Learning for mastery. <i>Evaluation Comment, 1</i>(2), 1–12.</li>
+      <li id="r-cast2018">CAST. (2018). <i>Universal Design for Learning guidelines version 2.2</i>. <a href="https://udlguidelines.cast.org">https://udlguidelines.cast.org</a></li>
+      <li id="r-cepeda2006">Cepeda, N. J., Pashler, H., Vul, E., Wixted, J. T., &amp; Rohrer, D. (2006). Distributed practice in verbal recall tasks: A review and quantitative synthesis. <i>Psychological Bulletin, 132</i>(3), 354–380. <a href="https://doi.org/10.1037/0033-2909.132.3.354">https://doi.org/10.1037/0033-2909.132.3.354</a></li>
+      <li id="r-chi1994">Chi, M. T. H., de Leeuw, N., Chiu, M.-H., &amp; LaVancher, C. (1994). Eliciting self-explanations improves understanding. <i>Cognitive Science, 18</i>(3), 439–477. <a href="https://doi.org/10.1207/s15516709cog1803_3">https://doi.org/10.1207/s15516709cog1803_3</a></li>
+      <li id="r-ctgv1990">Cognition and Technology Group at Vanderbilt [CTGV]. (1990). Anchored instruction and its relationship to situated cognition. <i>Educational Researcher, 19</i>(6), 2–10. <a href="https://doi.org/10.3102/0013189X019006002">https://doi.org/10.3102/0013189X019006002</a></li>
+      <li id="r-crouch2001">Crouch, C. H., &amp; Mazur, E. (2001). Peer instruction: Ten years of experience and results. <i>American Journal of Physics, 69</i>(9), 970–977. <a href="https://doi.org/10.1119/1.1374249">https://doi.org/10.1119/1.1374249</a></li>
+      <li id="r-dunlosky2013">Dunlosky, J., Rawson, K. A., Marsh, E. J., Nathan, M. J., &amp; Willingham, D. T. (2013). Improving students’ learning with effective learning techniques: Promising directions from cognitive and educational psychology. <i>Psychological Science in the Public Interest, 14</i>(1), 4–58. <a href="https://doi.org/10.1177/1529100612453266">https://doi.org/10.1177/1529100612453266</a></li>
+      <li id="r-freeman2014">Freeman, S., Eddy, S. L., McDonough, M., Smith, M. K., Okoroafor, N., Jordt, H., &amp; Wenderoth, M. P. (2014). Active learning increases student performance in science, engineering, and mathematics. <i>Proceedings of the National Academy of Sciences, 111</i>(23), 8410–8415. <a href="https://doi.org/10.1073/pnas.1319030111">https://doi.org/10.1073/pnas.1319030111</a></li>
+      <li id="r-gagne1985">Gagné, R. M. (1985). <i>The conditions of learning and theory of instruction</i> (4th ed.). Holt, Rinehart and Winston.</li>
+      <li id="r-hattie2007">Hattie, J., &amp; Timperley, H. (2007). The power of feedback. <i>Review of Educational Research, 77</i>(1), 81–112. <a href="https://doi.org/10.3102/003465430298487">https://doi.org/10.3102/003465430298487</a></li>
+      <li id="r-kolb1984">Kolb, D. A. (1984). <i>Experiential learning: Experience as the source of learning and development</i>. Prentice-Hall.</li>
+      <li id="r-lave1991">Lave, J., &amp; Wenger, E. (1991). <i>Situated learning: Legitimate peripheral participation</i>. Cambridge University Press. <a href="https://doi.org/10.1017/CBO9780511815355">https://doi.org/10.1017/CBO9780511815355</a></li>
+      <li id="r-lyman1981">Lyman, F. T. (1981). The responsive classroom discussion: The inclusion of all students. In A. S. Anderson (Ed.), <i>Mainstreaming digest</i> (pp. 109–113). University of Maryland, College of Education.</li>
+      <li id="r-mayer2021">Mayer, R. E. (2021). <i>Multimedia learning</i> (3rd ed.). Cambridge University Press. <a href="https://doi.org/10.1017/9781316941355">https://doi.org/10.1017/9781316941355</a></li>
+      <li id="r-mayer2001">Mayer, R. E., &amp; Chandler, P. (2001). When learning is just a click away: Does simple user interaction foster deeper understanding of multimedia messages? <i>Journal of Educational Psychology, 93</i>(2), 390–397. <a href="https://doi.org/10.1037/0022-0663.93.2.390">https://doi.org/10.1037/0022-0663.93.2.390</a></li>
+      <li id="r-mayer2003">Mayer, R. E., Sobko, K., &amp; Mautone, P. D. (2003). Social cues in multimedia learning: Role of speaker’s voice. <i>Journal of Educational Psychology, 95</i>(2), 419–425. <a href="https://doi.org/10.1037/0022-0663.95.2.419">https://doi.org/10.1037/0022-0663.95.2.419</a></li>
+      <li id="r-mazur1997">Mazur, E. (1997). <i>Peer instruction: A user’s manual</i>. Prentice Hall.</li>
+      <li id="r-mcdermott1992">McDermott, L. C., &amp; Shaffer, P. S. (1992). Research as a guide for curriculum development: An example from introductory electricity. Part I: Investigation of student understanding. <i>American Journal of Physics, 60</i>(11), 994–1003. <a href="https://doi.org/10.1119/1.17003">https://doi.org/10.1119/1.17003</a></li>
+      <li id="r-mcdowell2006">McDowell, C., Werner, L., Bullock, H. E., &amp; Fernald, J. (2006). Pair programming improves student retention, confidence, and program quality. <i>Communications of the ACM, 49</i>(8), 90–95. <a href="https://doi.org/10.1145/1145287.1145293">https://doi.org/10.1145/1145287.1145293</a></li>
+      <li id="r-merrill2002">Merrill, M. D. (2002). First principles of instruction. <i>Educational Technology Research and Development, 50</i>(3), 43–59. <a href="https://doi.org/10.1007/BF02505024">https://doi.org/10.1007/BF02505024</a></li>
+      <li id="r-moreno2000">Moreno, R., &amp; Mayer, R. E. (2000). Engaging students in active learning: The case for personalized multimedia messages. <i>Journal of Educational Psychology, 92</i>(4), 724–733. <a href="https://doi.org/10.1037/0022-0663.92.4.724">https://doi.org/10.1037/0022-0663.92.4.724</a></li>
+      <li id="r-paivio1986">Paivio, A. (1986). <i>Mental representations: A dual coding approach</i>. Oxford University Press.</li>
+      <li id="r-richland2009">Richland, L. E., Kornell, N., &amp; Kao, L. S. (2009). The pretesting effect: Do unsuccessful retrieval attempts enhance learning? <i>Journal of Experimental Psychology: Applied, 15</i>(3), 243–257. <a href="https://doi.org/10.1037/a0016496">https://doi.org/10.1037/a0016496</a></li>
+      <li id="r-roediger2006">Roediger, H. L., III, &amp; Karpicke, J. D. (2006). Test-enhanced learning: Taking memory tests improves long-term retention. <i>Psychological Science, 17</i>(3), 249–255. <a href="https://doi.org/10.1111/j.1467-9280.2006.01693.x">https://doi.org/10.1111/j.1467-9280.2006.01693.x</a></li>
+      <li id="r-rohrer2007">Rohrer, D., &amp; Taylor, K. (2007). The shuffling of mathematics problems improves learning. <i>Instructional Science, 35</i>(6), 481–498. <a href="https://doi.org/10.1007/s11251-007-9015-8">https://doi.org/10.1007/s11251-007-9015-8</a></li>
+      <li id="r-rosenshine2012">Rosenshine, B. (2012). Principles of instruction: Research-based strategies that all teachers should know. <i>American Educator, 36</i>(1), 12–19, 39.</li>
+      <li id="r-ryan2000">Ryan, R. M., &amp; Deci, E. L. (2000). Self-determination theory and the facilitation of intrinsic motivation, social development, and well-being. <i>American Psychologist, 55</i>(1), 68–78. <a href="https://doi.org/10.1037/0003-066X.55.1.68">https://doi.org/10.1037/0003-066X.55.1.68</a></li>
+      <li id="r-sentance2019">Sentance, S., Waite, J., &amp; Kallia, M. (2019). Teaching computer programming with PRIMM: A sociocultural perspective. <i>Computer Science Education, 29</i>(2–3), 136–176. <a href="https://doi.org/10.1080/08993408.2019.1608781">https://doi.org/10.1080/08993408.2019.1608781</a></li>
+      <li id="r-shipstone1984">Shipstone, D. M. (1984). A study of children’s understanding of electricity in simple DC circuits. <i>European Journal of Science Education, 6</i>(2), 185–198. <a href="https://doi.org/10.1080/0140528840060208">https://doi.org/10.1080/0140528840060208</a></li>
+      <li id="r-sweller1988">Sweller, J. (1988). Cognitive load during problem solving: Effects on learning. <i>Cognitive Science, 12</i>(2), 257–285. <a href="https://doi.org/10.1207/s15516709cog1202_4">https://doi.org/10.1207/s15516709cog1202_4</a></li>
+      <li id="r-white1992">White, R. T., &amp; Gunstone, R. F. (1992). <i>Probing understanding</i>. Falmer Press.</li>
+      <li id="r-wood1976">Wood, D., Bruner, J. S., &amp; Ross, G. (1976). The role of tutoring in problem solving. <i>Journal of Child Psychology and Psychiatry, 17</i>(2), 89–100. <a href="https://doi.org/10.1111/j.1469-7610.1976.tb00381.x">https://doi.org/10.1111/j.1469-7610.1976.tb00381.x</a></li>
+    </ol>
+  </section>
+</main>
+
+<footer><div class="wrap fbar"><div class="flogo"><img src="img/kmitl-fight.webp" alt="KMITL FIGHT สถาบันเทคโนโลยีพระจอมเกล้าเจ้าคุณทหารลาดกระบัง" width="107" height="56"><span class="vr" aria-hidden="true"></span><img src="img/siet-kmitl.webp" alt="SIET คณะครุศาสตร์อุตสาหกรรมและเทคโนโลยี สถาบันเทคโนโลยีพระจอมเกล้าเจ้าคุณทหารลาดกระบัง" width="175" height="30"></div><p>ESPlore · หลักการสอนและเอกสารอ้างอิงสำหรับครู</p></div></footer>
+<script src="js/icons.js?v=16"></script>
+<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+</body>
+</html>

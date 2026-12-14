@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="th" data-auth="required">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ห้องเรียนของฉัน · ESPlore</title>
+<link rel="icon" href="img/esplore-mark.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#cc4a0a">
+<link rel="stylesheet" href="css/fonts.css?v=1">
+<link rel="stylesheet" href="css/ui.css?v=15">
+<style>
+/* VOICE  หน้าครู: ใช้ระหว่างคาบ เห็นใครยกมือก่อนอย่างอื่น แล้วค่อยดูภาพรวมคะแนน
+   IDEA   ซ้าย = รายการห้อง · ขวา = ห้องที่เลือก แบ่งเป็นแท็บ ยกมือ / ความก้าวหน้า / คำถามท้ายบท / ข้อความ
+   COLOUR ขาว + ส้มเดียวกับทั้งแอป · สีเขียวเฉพาะ "ผ่าน" · สีแดงเฉพาะ "ยังไม่ผ่าน"
+   TYPE   Kanit หัวข้อ, IBM Plex Sans Thai เนื้อความ, IBM Plex Mono รหัสห้องและตัวเลข */
+:root{color-scheme:light;--bg:#ffffff;--panel:#fff7f1;--line:#f0e3d8;--ink:#231c17;--mute:#6e625a;--acc:#cc4a0a;--acc2:#f47b20;--accsoft:#fff0e4;--ok:#1d7a3e;--oksoft:#e8f5ec;--bad:#b3261e;--badsoft:#fdecea}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Thai",system-ui,sans-serif}
+h1,h2,h3{font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-weight:600;letter-spacing:-.01em;line-height:1.3;margin:0}
+p{margin:0}
+a{color:var(--acc)}
+button,input,textarea,select{font:inherit;color:inherit}
+.i{width:1.2em;height:1.2em;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.22em}
+.wrap{max-width:1240px;margin:0 auto;padding:0 var(--s5)}
+header{border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(255,255,255,.96);z-index:20}
+header .wrap{display:flex;align-items:center;gap:var(--s3);min-height:64px}
+.logo{display:flex;align-items:center;gap:var(--s3);text-decoration:none;color:inherit;border-radius:var(--r2)}
+.lm{width:40px;height:40px;flex:none}
+.wm{font:700 24px/1 Kanit,"IBM Plex Sans Thai",sans-serif;color:var(--ink)}
+.wm b{color:var(--acc);font-weight:700}
+header p{font-size:13px;color:var(--mute);margin-top:3px}
+.sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:14px;cursor:pointer;text-decoration:none;color:var(--ink);white-space:nowrap}
+.btn:hover{border-color:var(--acc2);color:var(--acc)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.pri:hover{background:#b3400a}
+.btn.ghost{border-color:transparent;background:none}
+.btn.danger:hover{border-color:var(--bad);color:var(--bad)}
+.btn.sm{min-height:34px;padding:3px 10px;font-size:13.5px}
+.btn:focus-visible,.tab:focus-visible,.cl:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,tr[tabindex]:focus-visible{outline:none;box-shadow:var(--focus)}
+.btn[disabled]{opacity:.5;cursor:default}
+input[type=text],textarea{width:100%;border:1px solid #e6d6c8;border-radius:10px;padding:8px 10px;background:#fff}
+textarea{resize:vertical;min-height:64px}
+main{padding:var(--s5) 0 64px}
+.lay{display:grid;grid-template-columns:270px 1fr;gap:var(--s5);align-items:start}
+/* รายการห้อง */
+.side h2{font-size:18px;margin-bottom:var(--s3)}
+.cls{display:grid;gap:var(--s2);list-style:none;margin:0;padding:0}
+.cl{display:flex;align-items:center;gap:var(--s2);width:100%;text-align:left;border:1px solid var(--line);border-radius:var(--r2);padding:10px 12px;background:#fff;cursor:pointer}
+.cl:hover{border-color:var(--acc2)}
+.cl[aria-current=true]{border-color:var(--acc);background:var(--accsoft)}
+.cl b{display:block;font-size:15px;line-height:1.35}
+.cl small{display:block;color:var(--mute);font-size:13px}
+.cl .tx{flex:1}
+.badge{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:var(--acc);color:#fff;font:600 13px Kanit,sans-serif}
+.newc{margin-top:var(--s4);border:1px dashed #e6d6c8;border-radius:var(--r2);padding:var(--s3);display:grid;gap:var(--s2)}
+.newc label{font-size:14px;font-weight:600}
+.newc small{color:var(--mute);font-size:12.5px;font-weight:400}
+.empty{border:1px dashed #e6d6c8;border-radius:var(--r3);padding:var(--s6);text-align:center;color:var(--mute)}
+.empty h2{color:var(--ink);font-size:22px;margin-bottom:var(--s2)}
+/* ห้องที่เลือก */
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3) var(--s4)}
+.head h2{font-size:26px}
+.head .tx{flex:1}
+.head .tx p{color:var(--mute);font-size:14px}
+.code{display:flex;align-items:center;gap:var(--s3);border:1px solid var(--line);background:var(--panel);border-radius:var(--r3);padding:8px 8px 8px 16px}
+.code span{font-size:13px;color:var(--mute);line-height:1.3}
+.code b{font:700 28px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;color:var(--acc)}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s3);margin-top:var(--s4)}
+.kpi div{border:1px solid var(--line);border-radius:var(--r2);padding:10px 14px}
+.kpi b{display:block;font:600 26px/1.2 Kanit,sans-serif}
+.kpi span{font-size:13px;color:var(--mute)}
+.kpi .hot{border-color:var(--acc2);background:var(--accsoft)}
+.kpi .hot b{color:var(--acc)}
+.tabs{display:flex;gap:var(--s1);border-bottom:1px solid var(--line);margin-top:var(--s5);overflow-x:auto}
+.tab{flex:none;display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:10px 14px;border-bottom:3px solid transparent;cursor:pointer;font-weight:600;color:var(--mute);white-space:nowrap}
+.tab[aria-selected=true]{color:var(--acc);border-bottom-color:var(--acc)}
+.pane{padding-top:var(--s4)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);margin-bottom:var(--s3)}
+.bar .sub{color:var(--mute);font-size:14px;flex:1}
+/* ยกมือ */
+.asks{list-style:none;margin:0;padding:0;display:grid;gap:var(--s3)}
+.ask{border:1px solid var(--acc2);border-radius:var(--r3);padding:var(--s3) var(--s4);background:#fff;display:grid;gap:var(--s2)}
+.ask.done{border-color:var(--line);opacity:.65}
+.ask .who{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
+.ask .who b{font-size:17px}
+.ask .who small{color:var(--mute);font-size:13px}
+.ask .where{font-size:14px;color:var(--mute)}
+.ask .msg{font-size:16px;background:var(--panel);border-radius:var(--r1);padding:6px 10px}
+.ask .rep{display:flex;gap:var(--s2)}
+.ask .rep input{flex:1}
+/* ตารางความก้าวหน้า */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 12px;font-size:13.5px;cursor:pointer;min-height:34px}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r2)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;white-space:nowrap}
+th{background:var(--panel);font-weight:600;font-size:13px;color:var(--mute);position:sticky;top:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:#fffaf6}
+tfoot td{background:var(--panel);font-weight:600}
+.cell{display:flex;align-items:center;gap:6px}
+.pbar{width:54px;height:6px;border-radius:3px;background:#f2e6dc;overflow:hidden;flex:none}
+.pbar i{display:block;height:100%;background:var(--acc2)}
+.pbar.full i{background:var(--ok)}
+.st{display:inline-flex;gap:1px;color:#e2cdbd}
+.st .on{color:#e8a10c}
+.st .i{width:14px;height:14px;fill:currentColor;stroke:none}
+.pass{color:var(--ok);font-weight:600}
+.fail{color:var(--bad);font-weight:600}
+.dim{color:var(--mute)}
+.gain{font-size:13px;color:var(--mute);margin-top:var(--s3);line-height:1.55}
+/* คำถามท้ายบท */
+.qs{list-style:none;margin:0;padding:0;display:grid;gap:var(--s3)}
+.qs li{border:1px solid var(--line);border-radius:var(--r2);padding:var(--s3) var(--s4);display:grid;gap:6px}
+.qs .q{font-size:16px}
+.qs .meta{font-size:13px;color:var(--mute)}
+.qs .lr{font-size:14px;color:var(--mute)}
+/* ข้อความ */
+.send{display:grid;gap:var(--s2);border:1px solid var(--line);border-radius:var(--r3);padding:var(--s4);background:var(--panel)}
+.hist{list-style:none;margin:var(--s4) 0 0;padding:0;display:grid;gap:var(--s2)}
+.hist li{border-bottom:1px solid var(--line);padding:8px 0;font-size:15px}
+.hist small{display:block;color:var(--mute);font-size:12.5px}
+/* แผงรายละเอียดนักเรียน */
+.drawer{position:fixed;inset:0 0 0 auto;width:min(460px,100vw);background:#fff;border-left:1px solid var(--line);box-shadow:var(--sh2);z-index:50;display:flex;flex-direction:column}
+.drawer .dh{display:flex;align-items:center;gap:var(--s2);padding:var(--s4);border-bottom:1px solid var(--line)}
+.drawer .dh h3{flex:1;font-size:20px}
+.drawer .dh small{display:block;font:13px "IBM Plex Sans Thai",sans-serif;color:var(--mute)}
+.drawer .db{overflow:auto;padding:var(--s4);display:grid;gap:var(--s3);align-content:start}
+.lc{border:1px solid var(--line);border-radius:var(--r2);padding:10px 12px;display:grid;gap:4px;font-size:14px}
+.lc h4{margin:0;font:600 15px Kanit,"IBM Plex Sans Thai",sans-serif;display:flex;align-items:center;gap:var(--s2)}
+.lc h4 span{flex:1}
+.lc dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0}
+.lc dt{color:var(--mute)}
+.lc dd{margin:0}
+.scrim{position:fixed;inset:0;background:rgba(35,28,23,.25);z-index:49}
+/* แสดงรหัสเต็มจอ (ฉายขึ้นทีวี) */
+.big{position:fixed;inset:0;z-index:80;background:#fff;display:grid;place-items:center;text-align:center;padding:var(--s6)}
+.big h2{font-size:clamp(22px,3vw,40px)}
+.big .c{font:700 clamp(64px,14vw,200px)/1 "IBM Plex Mono",monospace;letter-spacing:.12em;color:var(--acc);margin:var(--s5) 0}
+.big p{font-size:clamp(16px,2vw,26px);color:var(--mute)}
+.big .btn{margin-top:var(--s6)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:10px;padding:9px 16px;font-size:15px;z-index:90;box-shadow:var(--sh2)}
+.no{border:1px solid var(--line);border-radius:var(--r3);padding:var(--s5);max-width:640px}
+.no h2{font-size:22px;margin-bottom:var(--s2)}
+.no p{color:var(--mute);margin-top:var(--s2)}
+.no code{font:14px "IBM Plex Mono",monospace;background:var(--panel);padding:2px 6px;border-radius:6px;color:var(--ink)}
+@media (max-width:900px){.lay{grid-template-columns:1fr}.kpi{grid-template-columns:repeat(2,1fr)}.head{flex-direction:column;align-items:stretch}.head h2{font-size:22px}.code{justify-content:space-between}}
+@media (max-width:520px){.wrap{padding:0 var(--s3)}header p{display:none}.code b{font-size:22px}}
+@media print{header,.side,.tabs,.bar .btn,.drawer,.scrim{display:none!important}.lay{display:block}.pane[hidden]{display:block!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="index.html"><img class="lm" src="img/esplore-mark.svg" alt="" width="40" height="40"><span><h1 class="wm"><b>ESP</b>lore</h1><p>ห้องเรียนของฉัน · สำหรับครู</p></span></a><span class="sp"></span>
+  <a class="btn" href="guide.html"><span data-i="book"></span>คู่มือครู</a>
+  <a class="btn" href="index.html"><span data-i="home"></span>หน้าแรก</a>
+</div></header>
+<main class="wrap" id="app" aria-live="polite"><p class="dim">กำลังโหลด…</p></main>
+
+<script src="js/icons.js?v=17"></script>
+<script src="js/progress.js?v=18"></script>
+<script src="js/auth.js?v=16"></script>
+<script src="js/lesson0.js?v=16"></script>
+<script src="js/lesson1.js?v=17"></script>
+<script src="js/lesson2.js?v=2"></script>
+<script src="js/lesson3.js?v=2"></script>
+<script src="js/lesson4.js?v=2"></script>
+<script src="js/lesson5.js?v=2"></script>
+<script src="js/teacher.js?v=1"></script>
+<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+</body>
+</html>

@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="th" data-auth="required">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>แซนด์บ็อกซ์ต่อวงจร · ESPlore</title>
+<link rel="icon" href="img/esplore-mark.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#cc4a0a">
+<meta name="claude:search" content="แซนด์บ็อกซ์ต่อวงจรไฟฟ้าและ ESP32 แบบสามมิติสำหรับนักเรียน ปวช. วางชิ้นส่วนบนเบรดบอร์ด ต่อสายจัมเปอร์ เขียนโค้ด Arduino แล้วจำลองการทำงาน พร้อมมัลติมิเตอร์และวงจรตัวอย่าง">
+<link rel="stylesheet" href="css/fonts.css?v=1">
+<style>
+/* VOICE practical workshop tool for vocational students: plain Thai, short instructions, never blames the learner
+   IDEA an ESD bench with a real breadboard, ESP32 on an expansion board and a multimeter, ready to wire
+   PICTURE the 3D bench fills the centre; parts shelf left; code, serial and readings right
+   COLOUR white chrome with one orange accent (fills #cc4a0a for text contrast, #f47b20 for rings and highlights), green = OK, red only for faults
+   TYPE Kanit headings, IBM Plex Sans Thai text, Plex Mono for code and readings
+   LAYOUT laptop: shelf | bench + toolbar | tabs; phone: toolbar, bench, shelf strip, tabs stacked */
+:root{color-scheme:light;
+--bg:#ffffff;--panel:#fff7f1;--line:#f0e3d8;
+--ink:#231c17;--mute:#6e625a;
+--acc:#cc4a0a;--acc2:#f47b20;--accsoft:#fff0e4;
+--side:#cc4a0a;--sidehi:#f06d17;
+--cu:#b4620f;--red:#c62a21;--ok:#1d7a3e;--warn:#9a5b00;
+--stage:#e7e2de;--code:#fffdfb}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Thai",system-ui,sans-serif;display:grid;grid-template-columns:236px minmax(0,1fr) minmax(340px,420px);grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+h1,h2,h3,h4{font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-weight:600;letter-spacing:-.01em;line-height:1.15;margin:0}
+button,select,input{font:inherit;color:inherit}
+/* แถบเครื่องมือ */
+.top{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--bg);color:var(--ink);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;margin-right:6px}
+.brand h1{font-size:18px;white-space:nowrap}
+.brand .home{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;text-decoration:none;flex:none;transition:transform .15s}
+.brand .home img{width:40px;height:40px;display:block}
+.brand .home:hover{transform:scale(1.06)}
+.brand h1 b{color:var(--acc)}
+.brand .home:focus-visible{outline:2px solid var(--sidehi);outline-offset:2px}
+.top .sp{flex:1}
+.tb.pill{border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.tb.pill[aria-expanded=true]{border-color:var(--acc2);color:var(--acc)}
+.tb.pill .dot{width:14px;height:14px;border-radius:50%;background:#c62a21;box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--line)}
+.swg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.swg .sw{width:100%;height:34px;border-radius:9px}
+
+.grp{display:flex;align-items:center;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px}
+.tb{background:none;border:0;border-radius:7px;padding:6px 10px;min-height:38px;cursor:pointer;color:var(--mute);font-size:15px;white-space:nowrap}
+.tb:hover{color:var(--ink);background:color-mix(in srgb,var(--acc2) 10%,transparent)}
+.i{width:1.2em;height:1.2em;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.22em}
+.tb,.btn,.run,.vb{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.tb.ic{min-width:38px}
+.run .i{fill:currentColor;stroke-width:1.2}
+.tb[aria-pressed=true]{background:var(--bg);color:var(--acc);font-weight:600;box-shadow:0 1px 2px rgba(120,50,0,.14)}
+.tb:focus-visible,.sw:focus-visible,.run:focus-visible{outline:2px solid var(--sidehi);outline-offset:2px}
+.sw{width:22px;height:22px;border-radius:50%;border:2px solid var(--bg);box-shadow:0 0 0 1px var(--line);background:var(--c);cursor:pointer;padding:0}
+.sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--acc2)}
+#swatches{gap:5px;padding:6px 8px}
+.top select{background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--ink);min-height:38px;padding:4px 8px;max-width:240px}
+.top label.chk{display:flex;align-items:center;gap:4px;font-size:14px;color:var(--mute)}
+.run{margin-left:auto;background:var(--acc);color:#fff;border:0;border-radius:10px;padding:8px 16px;font-weight:600;min-height:40px;cursor:pointer;font-size:15px}
+.run:hover{background:#b8420a}
+.run.stop{background:var(--red);color:#fff}
+.status{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.status::before{content:"";width:8px;height:8px;border-radius:50%;background:#9aa4b0}
+.status.edit::before{background:#e0a23a}
+.status.on::before{background:#2fbf6a;box-shadow:0 0 0 3px color-mix(in srgb,#2fbf6a 25%,transparent)}
+/* ชั้นวางชิ้นส่วน */
+.shelf{background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:8px 10px 20px}
+.shelf h2{font-size:18px;padding:6px 2px}
+.shelf h3{font-size:14px;color:var(--mute);margin:12px 2px 6px;font-weight:600}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pi{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px 4px 6px;cursor:pointer;text-align:center;min-height:44px}
+.pi img{width:72px;height:72px;object-fit:contain}
+.pi span{font-size:12.5px;line-height:1.25}
+.pi:hover{border-color:var(--sidehi)}
+.pi.on{outline:2px solid var(--sidehi);outline-offset:1px}
+.pi:focus-visible{outline:2px solid var(--sidehi)}
+/* เวที 3 มิติ */
+.stage{position:relative;background:var(--stage);overflow:hidden;min-height:320px}
+.stage.short::after{content:"";position:absolute;inset:0;pointer-events:none;border:4px solid #ff3b30;animation:shortp .45s infinite alternate;z-index:4}
+@keyframes shortp{from{box-shadow:inset 0 0 8px rgba(255,59,48,.5)}to{box-shadow:inset 0 0 36px rgba(255,59,48,.45)}}
+@media (prefers-reduced-motion:reduce){.stage.short::after{animation:none}}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.views{position:absolute;right:10px;top:10px;display:flex;gap:2px;flex-wrap:wrap;justify-content:flex-end;background:color-mix(in srgb,var(--bg) 92%,transparent);border:1px solid var(--line);border-radius:12px;padding:3px;box-shadow:0 2px 8px rgba(60,30,10,.06)}
+.vb{background:none;border:0;border-radius:9px;padding:4px 10px;min-height:34px;cursor:pointer;font-size:14px;color:var(--mute)}
+.vb:hover{background:var(--accsoft);color:var(--acc)}
+.hint:empty{display:none}
+.hint{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(17,22,28,.86);color:#fff;border-radius:10px;padding:7px 12px;font-size:14px;pointer-events:none;max-width:780px}
+.tip{position:absolute;z-index:5;pointer-events:none;background:rgba(17,22,28,.92);color:#fff;font-size:14px;border-radius:8px;padding:6px 10px;max-width:280px;font-weight:600}
+.tip small{display:block;font-weight:400;opacity:.85;font-size:13px}
+.tip small.no{color:#ffb070;font-weight:600}
+.tip small.v{font-family:"IBM Plex Mono",monospace;color:#7ef0a8}
+.toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--bg);border:1px solid var(--line);border-left:5px solid var(--sidehi);border-radius:10px;padding:8px 14px;font-weight:600;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.18);max-width:min(520px,90%)}
+.toast.bad{border-left-color:var(--red)}.toast.ok{border-left-color:var(--ok)}
+.card{position:absolute;background:color-mix(in srgb,var(--bg) 94%,transparent);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.12)}
+.envc{left:10px;top:10px;width:270px;max-height:calc(100% - 70px);overflow:auto}
+.envc .head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.envc .head button{background:none;border:1px solid var(--line);border-radius:8px;padding:2px 10px;cursor:pointer;min-height:34px}
+.exinfo{left:10px;bottom:56px;max-width:min(560px,calc(100% - 20px));padding-right:40px}
+.exinfo button{position:absolute;right:6px;top:6px;background:none;border:0;font-size:18px;cursor:pointer;min-width:32px;min-height:32px}
+.meterc .read{font:700 34px/1.1 "IBM Plex Mono",monospace;margin:6px 0;background:#b4bea6;color:#1d2219;border-radius:8px;padding:8px 12px;text-align:right}
+.mchip{position:absolute;left:50%;top:56px;transform:translateX(-50%);background:#2a2d32;color:#d9f0c8;border:2px solid #f2b705;border-radius:10px;padding:4px 12px;font:700 18px "IBM Plex Mono",monospace;pointer-events:none;white-space:nowrap}
+.meterc .mp{display:flex;flex-direction:column;font-size:13px}
+.meterc .r{color:var(--red)}.meterc .k{color:var(--mute)}
+.mpos{display:flex;gap:6px;align-items:center;margin:4px 0}
+.mpos .btn{min-width:42px;font-size:18px;padding:4px 8px}
+.mpos select{flex:1;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:4px 6px;font-weight:600}
+.mnote{font-size:13px;color:var(--mute);margin:6px 0;line-height:1.45}
+.mnote.bad{color:var(--red);font-weight:600}
+.mhand{display:flex;gap:6px;margin:6px 0}
+.mhand .btn{flex:1}
+.btn.hr{color:var(--red)}
+.btn[aria-pressed=true]{outline:3px solid currentColor;outline-offset:1px}
+.fld{display:block;margin:8px 0}
+.fld span{display:flex;justify-content:space-between;font-size:14px}
+.fld b{font-family:"IBM Plex Mono",monospace;font-weight:700}
+.fld input[type=range]{width:100%;accent-color:var(--sidehi)}
+.fld select{width:100%;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:4px 8px}
+.btn{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 12px;min-height:40px;cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--sidehi)}
+.btn.bad{color:var(--red)}.btn.ok{color:var(--ok)}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--stage);z-index:9;text-align:center;padding:20px}
+.load .bar{width:min(320px,80%);height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.load .bar i{display:block;height:100%;width:0;background:var(--sidehi);transition:width .2s}
+/* แผงขวา */
+.side{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line);background:var(--bg)}
+.tabs{display:flex;border-bottom:1px solid var(--line);background:var(--bg)}
+.tab{flex:1 1 auto;background:none;border:0;border-bottom:3px solid transparent;padding:10px 6px;cursor:pointer;font-weight:600;font-size:14px;min-height:46px;white-space:nowrap;color:var(--mute);display:flex;align-items:center;justify-content:center;gap:6px}
+.tab[aria-selected=true]{border-bottom-color:var(--acc2);color:var(--acc)}
+.tab:hover{color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--sidehi);outline-offset:-2px}
+.badge{font:700 12px "IBM Plex Mono",monospace;border-radius:9px;padding:0 6px;background:var(--line)}
+.badge:empty{display:none}.badge.bad{background:var(--red);color:#fff}.badge.warn{background:var(--warn);color:#fff}
+.pane{flex:1;min-height:0;overflow:auto;padding:10px 12px}
+.pane[data-pane=code]{display:flex;flex-direction:column;padding:0}
+.ed{position:relative;flex:1;min-height:240px;display:grid;grid-template-columns:auto 1fr;background:var(--code);font:14px/1.55 "IBM Plex Mono",monospace;overflow:hidden}
+.gut{overflow:hidden;padding:10px 6px 10px 10px;color:var(--mute);text-align:right;user-select:none;border-right:1px solid var(--line)}
+.gut span{display:block}.gut span.err{background:var(--red);color:#fff;border-radius:4px;padding:0 3px}
+.ew{position:relative;overflow:hidden}
+.ew pre,.ew textarea{position:absolute;inset:0;margin:0;padding:10px;font:inherit;white-space:pre;overflow:auto;tab-size:2;border:0}
+.ew pre{pointer-events:none;color:var(--ink)}
+.ew textarea{background:transparent;color:transparent;caret-color:var(--ink);resize:none;outline:none}
+.ew textarea::selection{background:color-mix(in srgb,var(--sidehi) 35%,transparent)}
+.ew i{font-style:normal}
+i.c{color:#6a737d}i.s{color:#0a7a3a}i.n{color:#b4620f}i.k{color:#7a2fb8}
+i.f{color:#1c5bcc}i.q{color:#b02a6b}i.p{color:#a33a00}i.y{color:#00707a}
+.err{background:color-mix(in srgb,var(--red) 12%,var(--bg));border-top:2px solid var(--red);padding:8px 12px;font-size:14px}
+.edbar{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-top:1px solid var(--line);font-size:13px;color:var(--mute);gap:8px;flex-wrap:wrap}
+.serial{font:14px/1.5 "IBM Plex Mono",monospace;background:#0d1117;color:#d6f5dd;border-radius:10px;padding:10px;min-height:220px;height:calc(100% - 52px);overflow:auto;white-space:pre-wrap;margin:0}
+.sbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
+.mute{color:var(--mute);font-size:14px;margin:6px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0;font-size:14px;background:var(--panel);border-radius:10px;padding:8px 10px}
+.kv:empty{display:none}
+.kv dt{color:var(--mute)}.kv dd{margin:0;font:600 14px "IBM Plex Mono","IBM Plex Sans Thai",monospace;text-align:right}
+.pins{list-style:none;margin:6px 0;padding:0;font-size:14px}
+.pins li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line);padding:4px 0}
+.pins li span{font-family:"IBM Plex Mono",monospace;color:var(--mute)}
+h3{font-size:20px;margin-bottom:2px}h4{font-size:16px;margin-top:12px}
+.checks{list-style:none;margin:0;padding:0}
+.checks li{padding:8px 10px;border-radius:8px;margin-bottom:6px;font-size:14px;border-left:4px solid}
+.checks li.bad{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--bg))}
+.checks li.warn{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--bg))}
+.checks li.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--bg))}
+.stats{display:flex;flex-wrap:wrap;gap:6px 12px;font:13px "IBM Plex Mono",monospace;color:var(--mute);margin:10px 0}
+.help{font-size:14px;color:var(--mute);margin:6px 0 0;padding-left:20px}.help li{margin:3px 0}
+.howto{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
+.howto summary{cursor:pointer;min-height:40px;display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;color:var(--mute);list-style:none}
+.howto summary::-webkit-details-marker{display:none}
+.howto summary::before{content:'';width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s;margin:0 4px 0 2px}
+.howto[open] summary::before{transform:rotate(45deg)}
+.howto summary:hover{color:var(--ink)}
+kbd{font:12px "IBM Plex Mono",monospace;border:1px solid var(--line);border-radius:4px;padding:0 4px;background:var(--panel)}
+/* จอแคบ */
+@media (max-width:980px){
+  body{display:block;overflow:auto;height:auto}
+  .top{position:sticky;top:0;z-index:20;flex-wrap:nowrap;overflow-x:auto}
+  .top>*{flex:none}
+  .run{position:sticky;right:0;margin-left:8px;box-shadow:-12px 0 12px var(--bg)}
+  .brand h1{white-space:nowrap}
+  .toast{font-size:14px;top:8px}
+  .brand h1{display:none}
+  .stage{height:58vh;min-height:340px}
+  .shelf{border:0;border-top:1px solid var(--line);padding:6px 8px;overflow:visible}
+  .shelf h2{display:none}
+  .shelf #palette{display:flex;overflow-x:auto;gap:12px;padding-bottom:6px}
+  .shelf section{flex:none}
+  .pgrid{display:flex;gap:6px}
+  .pi{width:96px;flex:none}
+  .pi img{width:60px;height:60px}
+  .side{border:0;min-height:70vh}
+  .pane{max-height:none;overflow:visible}
+  .ed{min-height:420px}
+  .envc{width:min(260px,calc(100% - 20px));max-height:calc(100% - 80px)}
+  .exinfo{display:none}
+  .views{top:auto;bottom:56px;left:10px;right:auto}
+  .envc[data-small]{top:10px}
+}
+@media (max-width:480px){
+  .top{gap:6px;padding:8px}
+  .tb{padding:6px 8px;font-size:14px}
+  .tb.tool,#wirebtn{font-size:0;gap:0;min-width:40px;padding:6px}
+  .tb.tool .i{width:20px;height:20px}
+  .brand .home{width:40px;height:40px}
+  .top select#examples{max-width:120px}
+  .hint{font-size:13px}
+}
+</style>
+<link rel="stylesheet" href="css/ui.css?v=15">
+<link rel="stylesheet" href="css/lesson.css?v=19">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><a class="home" href="index.html" title="กลับหน้าแรก" aria-label="ESPlore กลับหน้าแรก"><img src="img/esplore-mark.svg" alt="" width="40" height="40"></a><h1>แซนด์บ็อกซ์ ESP32</h1></div>
+  <div class="grp" role="group" aria-label="เครื่องมือ">
+    <button class="tb tool" data-mode="select" aria-pressed="true" title="เลือก ย้าย และต่อสาย (W)" data-i="cursor">ต่อสาย/ย้าย</button>
+    <button class="tb tool" data-mode="meter" aria-pressed="false" title="มัลติมิเตอร์ (M)" data-i="meter">มิเตอร์</button>
+    <button class="tb tool" data-mode="delete" aria-pressed="false" title="ลบ (D)" data-i="trash">ลบ</button>
+  </div>
+  <button class="tb pill" id="wirebtn" data-pop="wiremenu" aria-haspopup="dialog" aria-expanded="false" title="เลือกสีสาย"><span class="dot" id="wiredot" aria-hidden="true"></span>สีสาย</button>
+  <div class="grp" role="group" aria-label="แก้ไข">
+    <button class="tb ic" id="undo" title="ย้อนกลับ (Ctrl+Z)" aria-label="ย้อนกลับ" data-i="undo"></button>
+    <button class="tb ic" id="clear" title="ล้างโต๊ะ" aria-label="ล้างโต๊ะ" data-i="reset"></button>
+  </div>
+  <select id="examples" aria-label="วงจรตัวอย่าง"></select>
+  <span class="sp" aria-hidden="true"></span>
+  <span class="status" id="status">หยุดทำงาน</span>
+  <button class="avbtn" id="menubtn" data-pop="mainmenu" data-align="right" aria-haspopup="dialog" aria-expanded="false" title="บัญชีและการตั้งค่า" aria-label="บัญชีและการตั้งค่า"><span class="ico" data-i="user"></span><span class="av" data-auth-avatar hidden></span></button>
+  <button class="run" id="run">อัปโหลดและรัน</button>
+</header>
+<div class="menu" id="wiremenu" role="dialog" aria-label="สีสาย" hidden>
+  <p class="mh">สีของสายเส้นใหม่ หรือสายที่เลือกอยู่</p>
+  <div class="swg" id="swatches" role="group" aria-label="สีสาย"></div>
+  <label class="mrow chkrow"><input type="checkbox" id="autocol" checked><span>สายลง GND เป็นสีดำ สายไฟเลี้ยงเป็นสีแดงให้เอง</span></label>
+</div>
+<div class="menu" id="mainmenu" role="dialog" aria-label="บัญชีและการตั้งค่า" hidden>
+  <div data-auth-chip></div>
+  <a class="mrow mlink" href="index.html"><span data-i="home"></span>หน้าแรก</a>
+  <label class="mrow"><span>แรงดันแถว V บนบอร์ดขยายขา</span><select id="vsel"><option value="3V3">3.3 V</option><option value="5V">5 V</option></select></label>
+  <div class="mrow"><span>เสียงเอฟเฟกต์</span><button class="tb ic" id="mute" aria-pressed="false" title="ปิด/เปิดเสียง" aria-label="ปิดเสียง"></button></div>
+</div>
+
+<nav class="shelf" aria-label="ชั้นวางชิ้นส่วน">
+  <h2>ชั้นวางชิ้นส่วน</h2>
+  <div id="palette"></div>
+</nav>
+
+<main class="stage" id="stage">
+  <canvas id="cv" aria-label="โต๊ะทดลองสามมิติ: เบรดบอร์ด บอร์ด ESP32 และชิ้นส่วน"></canvas>
+  <div class="card envc">
+    <div class="head"><b>สภาพแวดล้อม</b><button id="envtog" aria-expanded="false" aria-controls="envbox">ปรับ</button></div>
+    <div id="envbox" hidden><div id="envs"></div></div>
+  </div>
+  <div class="views" role="group" aria-label="มุมกล้อง">
+    <button class="vb" id="home">มุมรวม</button><button class="vb" id="zoombb">เบรดบอร์ด</button><button class="vb" id="zoomesp">ESP32</button><button class="vb" id="topview">มองจากบน</button>
+  </div>
+  <div class="mchip" id="mchip" hidden aria-live="polite"></div>
+  <div class="card exinfo" id="exinfo" hidden><span id="exbody"></span><button id="exclose" aria-label="ปิดคำอธิบายตัวอย่าง">×</button></div>
+  <div class="tip" id="tip" hidden></div>
+  <div class="toast" id="toast" hidden role="status"></div>
+  <div class="hint" id="hint" aria-live="polite"></div>
+  <div class="load" id="load"><b id="loadn">กำลังเตรียมโต๊ะทดลอง…</b><div class="bar"><i id="loadbar"></i></div></div>
+</main>
+
+<aside class="side" aria-label="โค้ดและข้อมูล">
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="code" aria-selected="true">โค้ด</button>
+    <button class="tab" role="tab" data-tab="serial" aria-selected="false">Serial</button>
+    <button class="tab" role="tab" data-tab="part" aria-selected="false">ชิ้นส่วน</button>
+    <button class="tab" role="tab" data-tab="meter" aria-selected="false">มิเตอร์</button>
+    <button class="tab" role="tab" data-tab="check" aria-selected="false">ตรวจวงจร <span class="badge" id="chkn"></span></button>
+  </div>
+  <section class="pane" data-pane="code" role="tabpanel">
+    <div class="ed">
+      <div class="gut" id="gut" aria-hidden="true"></div>
+      <div class="ew"><pre id="hl" aria-hidden="true"></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="โค้ด Arduino สำหรับ ESP32"></textarea></div>
+    </div>
+    <div class="err" id="err" hidden role="alert"></div>
+    <div class="edbar"><span>ภาษา Arduino (C++) · ไลบรารี DHT, ESP32Servo, LiquidCrystal_I2C, Adafruit SSD1306, NeoPixel</span><span><kbd>Tab</kbd> ย่อหน้า</span></div>
+  </section>
+  <section class="pane" data-pane="serial" role="tabpanel" hidden>
+    <div class="sbar"><b>Serial Monitor · 115200 baud</b><span><label class="chk"><input type="checkbox" id="autoscroll" checked> เลื่อนตาม</label> <button class="btn" id="serclr">ล้าง</button></span></div>
+    <pre class="serial" id="serial" aria-live="off"></pre>
+  </section>
+  <section class="pane" data-pane="part" role="tabpanel" hidden>
+    <div id="sel"></div>
+    <details class="howto"><summary>วิธีใช้</summary>
+    <ul class="help">
+      <li>วาง: คลิกชิ้นบนชั้นวาง แล้วคลิกเบรดบอร์ด (<kbd>R</kbd> หมุน)</li>
+      <li>ต่อสาย: คลิกจุดแรก แล้วคลิกจุดที่สอง</li>
+      <li>ย้าย: ลากชิ้นส่วน · ยกเลิก: <kbd>Esc</kbd></li>
+    </ul></details>
+  </section>
+  <section class="pane meterc" data-pane="meter" role="tabpanel" hidden>
+    <h3>มัลติมิเตอร์</h3>
+    <div class="read" id="mread" aria-live="polite">0.00 V</div>
+    <div class="mpos"><button class="btn" id="mccw" aria-label="หมุนสวิตช์ทวนเข็มนาฬิกา" title="หมุนทวนเข็ม" data-i="ccw"></button><select id="msel" aria-label="ย่านวัดของมัลติมิเตอร์"></select><button class="btn" id="mcw" aria-label="หมุนสวิตช์ตามเข็มนาฬิกา" title="หมุนตามเข็ม" data-i="cw"></button></div>
+    <p class="mnote" id="mnote"></p>
+    <div class="mhand"><button class="btn hr" id="mhred" aria-pressed="false" data-i="probe">หยิบสายแดง</button><button class="btn hk" id="mhblack" aria-pressed="false" data-i="probe">หยิบสายดำ</button></div>
+    <div class="mp" id="mprobes"></div>
+    <div class="row"><button class="btn" id="mjack"></button><button class="btn" id="mclear">เก็บสายวัด</button><button class="btn bad" id="mfuse" hidden>เปลี่ยนฟิวส์</button></div>
+    <details class="howto"><summary>วิธีใช้มิเตอร์</summary>
+    <ul class="help">
+      <li>หมุนสวิตช์: คลิกที่ปุ่มหมุน</li>
+      <li>แตะ: คลิกปากกาวัด แล้วคลิกจุดที่จะวัด</li>
+      <li>แรงดันวัดคร่อม · กระแสวัดอนุกรม</li>
+    </ul></details>
+  </section>
+  <section class="pane" data-pane="check" role="tabpanel" hidden>
+    <ul class="checks" id="checks"></ul>
+    <div class="stats" id="stats"></div>
+    <p class="mute">ตรวจไฟลัด กระแสเกิน แรงดันเกิน 3.3 V ขาลอย และขั้วกลับให้อัตโนมัติ</p>
+  </section>
+</aside>
+
+<script src="vendor/three/three.min.js"></script>
+<script src="vendor/three/OrbitControls.js"></script>
+<script src="vendor/three/RoomEnvironment.js"></script>
+<script src="vendor/three/RoundedBoxGeometry.js"></script>
+<script>if(!window.THREE){document.getElementById('loadn').textContent='โหลดเครื่องมือ 3 มิติไม่สำเร็จ ตรวจการเชื่อมต่ออินเทอร์เน็ตแล้วรีเฟรชหน้า'}</script>
+<script src="js/icons.js?v=17"></script>
+<script src="js/voice.js?v=15"></script>
+<script src="js/progress.js?v=18"></script>
+<script src="js/auth.js?v=16"></script>
+<script src="js/classroom.js?v=2"></script>
+<script src="js/kit.js?v=15"></script>
+<script src="js/models1.js?v=15"></script>
+<script src="js/models2.js?v=17"></script>
+<script src="js/models3.js?v=1"></script>
+<script src="js/sim.js?v=15"></script>
+<script src="js/parts.js?v=17"></script>
+<script src="js/examples.js?v=16"></script>
+<script src="js/sandbox.js?v=19"></script>
+<script src="js/lesson0.js?v=16"></script>
+<script src="js/lesson1.js?v=17"></script>
+<script src="js/lesson2.js?v=2"></script>
+<script src="js/lesson3.js?v=2"></script>
+<script src="js/lesson4.js?v=2"></script>
+<script src="js/lesson5.js?v=2"></script>
+<script src="js/lessons.js?v=21"></script>
+<script src="js/ui.js?v=15"></script>
+<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+</body>
+</html>

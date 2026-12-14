@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สไลด์นำเสนอ ESPlore · ESPlore</title>
+<link rel="icon" href="img/esplore-mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/fonts.css?v=1">
+<style>
+:root{--acc:#cc4a0a;--acc2:#f47b20;--soft:#fff0e4;--panel:#fff7f1;--ink:#231c17;--mute:#6e625a;--line:#f0e3d8;--ok:#1d7a3e}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#2a221d;overflow:hidden}
+body{font:24px/1.5 "IBM Plex Sans Thai",sans-serif;color:var(--ink)}
+#deck{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center}
+.slide{position:absolute;inset:0;background:#fff;padding:64px 80px 56px;display:none;flex-direction:column;overflow:hidden}
+.slide.on{display:flex}
+.slide::after{content:"";position:absolute;left:0;top:0;width:100%;height:8px;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+h1,h2,h3{font-family:Kanit,sans-serif;font-weight:600;line-height:1.2}
+h2{font-size:44px;margin-bottom:28px}
+h2 small{display:block;font:400 22px "IBM Plex Sans Thai",sans-serif;color:var(--mute);margin-top:8px}
+.k{color:var(--acc)}
+.mute{color:var(--mute)}
+.foot{position:absolute;left:80px;right:80px;bottom:22px;display:flex;justify-content:space-between;font-size:15px;color:var(--mute)}
+.foot b{font-family:Kanit,sans-serif;color:var(--acc)}
+.grid{display:grid;gap:20px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.card{border:1.5px solid var(--line);border-radius:18px;padding:22px 24px;background:#fff}
+.card.w{background:var(--panel)}
+.card h3{font-size:26px;margin-bottom:6px}
+.card p{font-size:19px;color:var(--mute);line-height:1.45}
+.big{font:700 56px/1 Kanit,sans-serif;color:var(--acc)}
+.ic{width:52px;height:52px;border-radius:14px;background:var(--soft);color:var(--acc);display:grid;place-items:center;margin-bottom:12px}
+.ic .i{width:30px;height:30px}
+.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+img.shot{width:100%;border-radius:14px;border:1.5px solid var(--line);display:block}
+.chip{display:inline-block;padding:4px 14px;border-radius:999px;background:var(--soft);color:var(--acc);font:600 18px Kanit,sans-serif;margin:3px 4px 3px 0}
+ul.b{padding-left:0;list-style:none}
+ul.b li{position:relative;padding-left:30px;margin:10px 0;font-size:24px}
+ul.b li::before{content:"";position:absolute;left:4px;top:.6em;width:12px;height:12px;border-radius:50%;background:var(--acc2)}
+.strip{display:grid;grid-template-columns:repeat(9,1fr);gap:8px;margin-top:8px}
+.strip div{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:14px 10px;text-align:center;min-height:200px;display:flex;flex-direction:column;gap:8px}
+.strip b{font:700 26px Kanit,sans-serif;color:var(--acc)}
+.strip span{font:600 18px/1.3 Kanit,sans-serif}
+.strip small{font-size:14px;color:var(--mute);line-height:1.35;margin-top:auto}
+.fig svg{width:100%;height:100%;display:block}
+.fig{min-height:0}
+table{border-collapse:collapse;width:100%;font-size:18px}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:600}
+.todo{background:#fff3c4;border:1.5px dashed #d9a400;border-radius:8px;padding:0 8px;color:#5c4500}
+.title{justify-content:center}
+.title h1{font-size:96px;line-height:1}
+.title h1 b{color:var(--acc)}
+.title .sub{font:500 34px Kanit,sans-serif;margin-top:16px}
+.title .meta{margin-top:40px;font-size:21px;color:var(--mute);line-height:1.7}
+.title .logos{position:absolute;right:80px;bottom:56px;display:flex;gap:28px;align-items:center}
+.title .logos img{height:56px}
+.flow{display:flex;gap:14px;align-items:stretch}
+.flow .card{flex:1;text-align:center}
+.arrow{align-self:center;color:var(--acc2);font-size:34px}
+.formula{font:500 24px "IBM Plex Mono",monospace;background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:12px 18px;display:inline-block}
+.demo li{font-size:23px;margin:12px 0;padding-left:52px;position:relative;list-style:none;counter-increment:d}
+.demo{counter-reset:d;padding:0}
+.demo li::before{content:counter(d);position:absolute;left:0;top:0;width:36px;height:36px;border-radius:50%;background:var(--acc);color:#fff;font:600 20px/36px Kanit,sans-serif;text-align:center}
+.demo li small{display:block;color:var(--mute);font-size:17px}
+#ui{position:fixed;right:14px;bottom:12px;display:flex;gap:8px;align-items:center;font:14px "IBM Plex Sans Thai",sans-serif;color:#d8c9bd;z-index:5}
+#ui button{background:#3a2f28;color:#fff;border:0;border-radius:10px;min-width:44px;height:44px;font-size:18px;cursor:pointer}
+#ui button:focus-visible{outline:2px solid var(--acc2)}
+#timer{font:600 16px "IBM Plex Mono",monospace;padding:0 10px}
+#timer.late{color:#ff8a65}
+@media print{
+  @page{size:1280px 720px;margin:0}
+  html,body{background:#fff;overflow:visible;height:auto}
+  #deck{position:static;transform:none!important;width:auto;height:auto}
+  .slide{position:relative;display:flex!important;width:1280px;height:720px;break-after:page}
+  #ui{display:none}
+  .slide::after,.chip,.card.w,.strip div,.ic,.formula,.todo{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div id="deck">
+
+<section class="slide title">
+  <div class="mute" style="font:600 20px Kanit,sans-serif;color:var(--acc)">สื่อประกอบการเรียนการสอนนวัตกรรมซอฟต์แวร์</div>
+  <h1><b>ESP</b>lore</h1>
+  <div class="sub">ห้องแล็บไฟฟ้าและ ESP32 สามมิติ สำหรับนักเรียน ปวช.</div>
+  <div class="meta">ผู้พัฒนา <span class="todo">ชื่อทีม / ชื่อผู้พัฒนา</span><br>อาจารย์ที่ปรึกษา <span class="todo">ชื่ออาจารย์</span><br>คณะครุศาสตร์อุตสาหกรรมและเทคโนโลยี สจล.</div>
+  <div class="logos"><img src="img/kmitl-fight.webp" alt="KMITL"><img src="img/siet-kmitl.webp" alt="SIET"></div>
+</section>
+
+<section class="slide">
+  <h2>ปัญหาในห้องแล็บไฟฟ้า<small>สิ่งที่ครูและนักเรียน ปวช. เจอทุกเทอม</small></h2>
+  <div class="grid g4" style="margin-top:20px">
+    <div class="card w"><div class="ic"><span data-i="eye"></span></div><h3>มองไม่เห็นไฟฟ้า</h3><p>แรงดันกับกระแสเป็นนามธรรม เข้าใจผิดง่าย</p></div>
+    <div class="card w"><div class="ic"><span data-i="clock"></span></div><h3>ฝึกได้แค่ในคาบ</h3><p>มิเตอร์และชุดทดลองต้องแบ่งกันใช้</p></div>
+    <div class="card w"><div class="ic"><span data-i="warn"></span></div><h3>กลัวของเสีย</h3><p>ต่อผิดแล้วฟิวส์ขาด บอร์ดพัง จึงไม่กล้าลอง</p></div>
+    <div class="card w"><div class="ic"><span data-i="users"></span></div><h3>ครูดูไม่ทั่วถึง</h3><p>40 คน ไม่รู้ว่าใครติดตรงไหน</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>ESPlore คือ<small>โต๊ะช่าง 3 มิติบนเว็บ ต่อวงจรและวัดค่าได้เหมือนจริง</small></h2>
+  <div class="grid" style="grid-template-columns:1.55fr 1fr;align-items:center">
+    <img class="shot" src="img/guide/lesson-mission.webp" alt="ภารกิจวัดค่าในบทที่ 1">
+    <ul class="b">
+      <li>เรียนจาก<b class="k">งานซ่อมจริง</b> 6 บท</li>
+      <li>ภารกิจตรวจจาก<b class="k">ค่าที่วัดได้</b> มีคำใบ้</li>
+      <li>ESP32 เขียนโค้ดแล้ว<b class="k">รันได้ทันที</b></li>
+      <li>ครูเห็น<b class="k">ทั้งห้อง</b>ในหน้าเดียว</li>
+      <li>ไม่ต้องติดตั้ง เปิดได้ทุกเครื่อง</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>ตรงหลักสูตร ปวช. 2567<small>เทียบทุกบทกับสมรรถนะรายวิชา</small></h2>
+  <div class="grid g2" style="gap:18px">
+    <div class="card w"><div class="chip">20100-1005</div><h3>งานไฟฟ้าและอิเล็กทรอนิกส์เบื้องต้น</h3><p>บทปูพื้นฐาน · บทที่ 1 · 2 · 3</p></div>
+    <div class="card w"><div class="chip">20105-2005</div><h3>ไมโครคอนโทรลเลอร์</h3><p>บทที่ 4 · 5</p></div>
+    <div class="card w"><div class="chip">20105-2022</div><h3>พื้นฐานเซนเซอร์ในงานอุตสาหกรรม</h3><p>บทที่ 3 · 5</p></div>
+    <div class="card w"><div class="chip">20105-2023</div><h3>เครื่องมือวัดไฟฟ้าและอิเล็กทรอนิกส์</h3><p>บทปูพื้นฐาน · บทที่ 1 · 2</p></div>
+  </div>
+  <p class="mute" style="font-size:19px;margin-top:18px">จุดประสงค์ทุกบทเขียนครบ 4 ด้าน: คุณลักษณะ · ความรู้ · ทักษะ · การประยุกต์ใช้และความรับผิดชอบ</p>
+</section>
+
+<section class="slide">
+  <h2>เด็กฝึกงานร้านซ่อมชุมชน<small>ทุกบทมีลูกค้านำงานมา 1 ชิ้น</small></h2>
+  <div class="grid g3">
+    <div class="card"><div class="chip">บทปูพื้นฐาน</div><h3>พี่ต้นพาทัวร์โต๊ะช่าง</h3><p>เครื่องมือและความปลอดภัย</p></div>
+    <div class="card"><div class="chip">บทที่ 1</div><h3>ไฟฉายป้าสมศรีหรี่</h3><p>แรงดัน กระแส ความต้านทาน · มัลติมิเตอร์</p></div>
+    <div class="card"><div class="chip">บทที่ 2</div><h3>ไฟประดับร้านกาแฟดับ</h3><p>อนุกรม ขนาน · หาจุดเสีย</p></div>
+    <div class="card"><div class="chip">บทที่ 3</div><h3>ไฟหน้าร้านติดเองตอนค่ำ</h3><p>อุปกรณ์อิเล็กทรอนิกส์ · LDR ทรานซิสเตอร์</p></div>
+    <div class="card"><div class="chip">บทที่ 4</div><h3>ตู้น้ำหยอดเหรียญลุงชัย</h3><p>ESP32 · อินพุต เอาต์พุต PWM</p></div>
+    <div class="card"><div class="chip">บทที่ 5</div><h3>สวนผักรดน้ำเองของลุงบุญ</h3><p>เซนเซอร์ รีเลย์ IoT</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>ลำดับในหนึ่งบท<small>เรียงตามเหตุการณ์การสอน 9 ขั้นของ Gagné</small></h2>
+  <div class="strip">
+    <div><b>1</b><span>ลูกค้านำงานมา</span><small>เรียนจากงานจริง</small></div>
+    <div><b>2</b><span>เป้าหมายของบท</span><small>บอกจุดประสงค์</small></div>
+    <div><b>3</b><span>อุ่นเครื่อง</span><small>ทบทวนเว้นระยะ</small></div>
+    <div><b>4</b><span>คลิป 3 มิติ</span><small>ภาพคู่เสียง</small></div>
+    <div><b>5</b><span>ทาย–ลอง–อธิบาย</span><small>POE</small></div>
+    <div><b>6</b><span>ภารกิจลงมือ</span><small>ค้ำยันด้วยคำใบ้</small></div>
+    <div><b>7</b><span>โหวต–คุย–โหวตใหม่</span><small>Peer Instruction</small></div>
+    <div><b>8</b><span>สอบท้ายบท</span><small>รอบรู้ 80%</small></div>
+    <div><b>9</b><span>ปิดบท 3-2-1</span><small>สะท้อนคิด</small></div>
+  </div>
+  <p class="mute" style="font-size:19px;margin-top:22px">ทุกหลักการมีงานวิจัยรองรับ อ้างอิงแบบ APA พร้อม DOI ในหน้า "หลักการสอน" ของแอป</p>
+</section>
+
+<section class="slide">
+  <h2>พัฒนาตาม ADDIE</h2>
+  <div class="flow">
+    <div class="card w"><div class="big">A</div><h3>วิเคราะห์</h3><p>หลักสูตร ปวช. 2567 ผู้เรียน สื่อที่มีอยู่ งานวิจัย</p></div><div class="arrow">→</div>
+    <div class="card w"><div class="big">D</div><h3>ออกแบบ</h3><p>จุดประสงค์ 4 ด้าน ผังงาน สตอรีบอร์ด วายร์เฟรม</p></div><div class="arrow">→</div>
+    <div class="card w"><div class="big">D</div><h3>พัฒนา</h3><p>โมเดล 3 มิติ ตัวจำลองวงจร บทเรียน เสียง ห้องเรียน</p></div><div class="arrow">→</div>
+    <div class="card w"><div class="big">I</div><h3>นำไปใช้</h3><p><span class="todo">ทดลองใช้ที่…</span></p></div><div class="arrow">→</div>
+    <div class="card w"><div class="big">E</div><h3>ประเมิน</h3><p>IOC · E₁/E₂ · ก่อน–หลัง · พึงพอใจ</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>ผังงาน<small>ลำดับการเรียนหนึ่งบท และการตรวจภารกิจทีละข้อ</small></h2>
+  <div class="grid g2" style="flex:1;min-height:0;gap:28px">
+    <div class="fig" id="f-lesson"></div>
+    <div class="fig" id="f-mission"></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>จากวายร์เฟรมสู่หน้าจอจริง<small>บทเรียนซ้าย · โต๊ะ 3 มิติกลาง · เครื่องมือขวา · ข้อความน้อย ทีละเรื่อง</small></h2>
+  <div class="grid g2" style="align-items:center;gap:28px">
+    <div class="fig" id="f-wf"></div>
+    <img class="shot" src="img/guide/lesson-code.webp" alt="หน้าจอภารกิจเขียนโค้ด">
+  </div>
+</section>
+
+<section class="slide">
+  <h2>เทคโนโลยี<small>ทำงานในเบราว์เซอร์เป็นหลัก ติดตั้งบนเซิร์ฟเวอร์ของสถานศึกษาได้</small></h2>
+  <div class="grid" style="grid-template-columns:1.6fr 1fr;gap:28px;align-items:center">
+    <div class="fig" id="f-arch"></div>
+    <ul class="b">
+      <li>ตัวจำลองวงจร <b class="k">MNA</b> เขียนเอง</li>
+      <li>รันโค้ด <b class="k">Arduino</b> บน ESP32 จำลอง</li>
+      <li>เน็ตหลุดก็เรียนต่อได้</li>
+      <li>ไม่มีโฆษณา ไม่มีตัวติดตาม</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>ผู้เรียน–ผู้สอนมีส่วนร่วม<small>ระบบห้องเรียน: ครูสร้างห้อง นักเรียนใส่รหัส 6 ตัว</small></h2>
+  <div class="grid" style="grid-template-columns:1.45fr 1fr;gap:28px;align-items:center">
+    <img class="shot" src="img/guide/teacher-progress.webp" alt="หน้าห้องเรียนของครู (ข้อมูลสมมติ)">
+    <ul class="b">
+      <li><b class="k">ยกมือ</b> แนบบทและขั้นที่ติด</li>
+      <li>ครู<b class="k">ตอบ</b>หรือเดินไปช่วย</li>
+      <li>คำถาม <b class="k">3-2-1</b> ท้ายบท</li>
+      <li>ดู<b class="k">วงจร</b>ของนักเรียน</li>
+      <li>โหวต–คุยกับเพื่อน</li>
+    </ul>
+  </div>
+  <p class="mute" style="font-size:15px;margin-top:10px">ภาพหน้าจอใช้ข้อมูลสมมติสำหรับสาธิต</p>
+</section>
+
+<section class="slide">
+  <h2>วัดผลอย่างไร</h2>
+  <div class="grid g3">
+    <div class="card w"><h3>ก่อน → หลังเรียน</h3><p>5 ข้อก่อนเรียน · 10 ข้อท้ายบทสุ่มจากคลัง 85 ข้อ</p></div>
+    <div class="card w"><h3>เรียนจนรอบรู้</h3><p>ผ่าน 80% · ไม่ผ่านบอกขั้นที่ควรทวน · สอบใหม่ข้อชุดใหม่</p></div>
+    <div class="card w"><h3>ระหว่างเรียน</h3><p>ภารกิจผ่านทีละข้อ · เวลา · จำนวนคำใบ้ · ดาว 3 ดวง</p></div>
+  </div>
+  <div style="margin-top:26px"><span class="formula">g = (หลัง% − ก่อน%) ÷ (100 − ก่อน%)</span> <span class="mute" style="font-size:19px;margin-left:14px">หน้าครูคำนวณให้ทุกบท (Hake, 1998)</span></div>
+  <table style="margin-top:22px"><tr><th>IOC ข้อสอบ</th><th>คุณภาพสื่อ</th><th>E₁/E₂</th><th>ความพึงพอใจ</th></tr><tr><td><span class="todo">ผล</span></td><td><span class="todo">ผล</span></td><td><span class="todo">ผล</span></td><td><span class="todo">ผล</span></td></tr></table>
+</section>
+
+<section class="slide">
+  <h2>การใช้ AI ในการพัฒนา<small>ใช้เป็นผู้ช่วย ทีมตรวจและตัดสินใจทุกส่วน</small></h2>
+  <table>
+    <tr><th style="width:24%">ขั้นตอน</th><th style="width:20%">เครื่องมือ</th><th>AI ช่วยทำ</th><th>ทีมทำ / ตรวจ</th></tr>
+    <tr><td>ออกแบบบทเรียน</td><td>Claude</td><td>เสนอโครงและกิจกรรม</td><td>กำหนดผู้เรียน ปัญหา ลำดับ</td></tr>
+    <tr><td>เขียนโค้ด</td><td>Claude Code</td><td>โค้ด 3 มิติ ตัวจำลอง เซิร์ฟเวอร์</td><td>ทดลองใช้ แจ้งแก้ ติดตั้ง</td></tr>
+    <tr><td>เนื้อหาและข้อสอบ</td><td>Claude</td><td>ร่างเรื่องเล่าและข้อสอบ</td><td><span class="todo">ผู้ตรวจเนื้อหา</span></td></tr>
+    <tr><td>เสียงบรรยาย</td><td>ElevenLabs</td><td>อ่านบทเป็นเสียง</td><td>เขียนบท ฟังตรวจ</td></tr>
+    <tr><td>เอกสารและสไลด์</td><td>Claude</td><td>ร่างคู่มือ ผังงาน สไลด์</td><td>ตรวจแก้ และนำเสนอเอง</td></tr>
+  </table>
+  <p class="mute" style="font-size:18px;margin-top:14px">แอปไม่มี AI ทำงานอยู่ภายใน และไม่ส่งข้อมูลผู้เรียนให้บริการ AI ใด</p>
+</section>
+
+<section class="slide">
+  <h2>นำไปใช้ได้จริง</h2>
+  <div class="grid g4" style="margin-bottom:26px">
+    <div class="card"><div class="big"><span data-count="lessons">6</span></div><p>บทเรียน</p></div>
+    <div class="card"><div class="big"><span data-count="steps">92</span></div><p>ขั้นการเรียน</p></div>
+    <div class="card"><div class="big"><span data-count="bank">85</span></div><p>ข้อสอบในคลัง</p></div>
+    <div class="card"><div class="big">67</div><p>โมเดล 3 มิติ</p></div>
+  </div>
+  <div class="grid g3">
+    <div class="card w"><h3>ครูพาทั้งห้อง</h3><p>ฉายจอ นำโหวต นักเรียนทำภารกิจเป็นคู่</p></div>
+    <div class="card w"><h3>ห้องเรียนกลับด้าน</h3><p>ดูคลิปและทำภารกิจที่บ้าน คาบเรียนใช้ของจริง</p></div>
+    <div class="card w"><h3>ผสมชุดทดลองจริง</h3><p>ฝึกในแซนด์บ็อกซ์ก่อน แล้วค่อยต่อจริง</p></div>
+  </div>
+  <p class="mute" style="font-size:18px;margin-top:16px">คู่มือมีแผน 18 สัปดาห์ของวิชา 20100-1005 และแผนการจัดการเรียนรู้ตัวอย่าง</p>
+</section>
+
+<section class="slide">
+  <h2>สาธิต <span class="k">5 นาที</span></h2>
+  <ol class="demo">
+    <li>ครูเปิดห้องเรียน กด "ฉายขึ้นจอ"<small>รหัส 6 ตัวเต็มจอ</small></li>
+    <li>นักเรียนใส่รหัสที่หน้าแรก<small>ชื่อขึ้นในตารางของครูทันที</small></li>
+    <li>บทที่ 1 ภารกิจวัดแรงดันถ่าน<small>หมุนมิเตอร์ แตะสายวัด ระบบตรวจเอง</small></li>
+    <li>นักเรียนกด "ยกมือ" → ครูตอบ<small>แจ้งเตือนขึ้นที่จอนักเรียน</small></li>
+    <li>แซนด์บ็อกซ์: แก้โค้ด LED กะพริบ แล้วรัน</li>
+    <li>ตารางความก้าวหน้า ค่า g และส่งออก CSV</li>
+  </ol>
+</section>
+
+<section class="slide title" style="text-align:center;align-items:center">
+  <h1 style="font-size:72px">ขอบคุณครับ/ค่ะ</h1>
+  <div class="sub">ถาม–ตอบ</div>
+  <div class="meta" style="font:600 26px 'IBM Plex Mono',monospace;color:var(--acc)">esp32lab.185-84-160-168.sslip.io</div>
+</section>
+
+</div>
+<div id="ui"><span id="timer" title="กด T เพื่อเริ่ม/หยุดจับเวลา">10:00</span><span id="pg"></span><button id="prev" type="button" aria-label="สไลด์ก่อนหน้า">‹</button><button id="next" type="button" aria-label="สไลด์ถัดไป">›</button><button id="fs" type="button" aria-label="เต็มจอ">⛶</button></div>
+<script src="js/icons.js?v=17"></script>
+<script src="js/progress.js?v=18"></script>
+<script src="js/lesson0.js?v=16"></script>
+<script src="js/lesson1.js?v=17"></script>
+<script src="js/lesson2.js?v=2"></script>
+<script src="js/lesson3.js?v=2"></script>
+<script src="js/lesson4.js?v=2"></script>
+<script src="js/lesson5.js?v=2"></script>
+<script src="js/guide.js?v=2"></script>
+<script>
+(function () {
+  const S = [...document.querySelectorAll('.slide')], deck = document.getElementById('deck');
+  const G = window.GUIDE;
+  if (G) {
+    const put = (id, svg) => { const el = document.getElementById(id); if (el) el.innerHTML = svg; };
+    put('f-lesson', G.FLOW.lesson()); put('f-mission', G.FLOW.mission()); put('f-wf', G.WF.lesson()); put('f-arch', G.FLOW.arch());
+    const L = G.LS();
+    document.querySelectorAll('[data-count]').forEach((el) => { const k = el.dataset.count; el.textContent = k === 'lessons' ? L.length : k === 'steps' ? L.reduce((a, x) => a + x.steps.length, 0) : L.reduce((a, x) => a + (x.bank || []).length, 0); });
+  }
+  if (window.ICON) ICON.hydrate(document.body);
+  S.forEach((s, i) => { if (!s.classList.contains('title')) s.insertAdjacentHTML('beforeend', `<div class="foot"><span><b>ESP</b>lore</span><span>${i + 1} / ${S.length}</span></div>`); });
+  let cur = Math.min(S.length - 1, Math.max(0, (parseInt(location.hash.slice(1), 10) || 1) - 1));
+  const show = (i) => { cur = Math.max(0, Math.min(S.length - 1, i)); S.forEach((s, k) => s.classList.toggle('on', k === cur)); document.getElementById('pg').textContent = `${cur + 1}/${S.length}`; history.replaceState(null, '', '#' + (cur + 1)); };
+  const fit = () => { const k = Math.min(innerWidth / 1280, innerHeight / 720); deck.style.transform = `translate(-50%,-50%) scale(${k})`; };
+  addEventListener('resize', fit); fit(); show(cur);
+  addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); show(cur + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); show(cur - 1); }
+    else if (e.key === 'Home') show(0); else if (e.key === 'End') show(S.length - 1);
+    else if (e.key === 'f' || e.key === 'F') full(); else if (e.key === 't' || e.key === 'T') tog();
+  });
+  const full = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
+  document.getElementById('prev').onclick = () => show(cur - 1); document.getElementById('next').onclick = () => show(cur + 1); document.getElementById('fs').onclick = full;
+  /* จับเวลา 10 นาทีของช่วงนำเสนอแนวคิด */
+  let left = 600, tm = null; const T = document.getElementById('timer');
+  const draw = () => { const a = Math.abs(left); T.textContent = (left < 0 ? '+' : '') + Math.floor(a / 60) + ':' + String(a % 60).padStart(2, '0'); T.classList.toggle('late', left < 60); };
+  const tog = () => { if (tm) { clearInterval(tm); tm = null; } else tm = setInterval(() => { left--; draw(); }, 1000); };
+  T.onclick = tog; draw();
+})();
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+</body>
+</html>

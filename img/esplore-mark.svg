@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ESPlore">
+  <!-- ESPlore mark: a chip (ESP32) with a compass needle (explore) -->
+  <defs>
+    <linearGradient id="esp-g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7892b"/>
+      <stop offset="1" stop-color="#d4460c"/>
+    </linearGradient>
+  </defs>
+  <g fill="#b63f09">
+    <rect x="2" y="18" width="9" height="4" rx="2"/><rect x="2" y="26" width="9" height="4" rx="2"/>
+    <rect x="2" y="34" width="9" height="4" rx="2"/><rect x="2" y="42" width="9" height="4" rx="2"/>
+    <rect x="53" y="18" width="9" height="4" rx="2"/><rect x="53" y="26" width="9" height="4" rx="2"/>
+    <rect x="53" y="34" width="9" height="4" rx="2"/><rect x="53" y="42" width="9" height="4" rx="2"/>
+  </g>
+  <rect x="8" y="8" width="48" height="48" rx="13" fill="url(#esp-g)"/>
+  <circle cx="32" cy="32" r="15.5" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>
+  <path d="M45.5 18.5 L36 36 L28 28 Z" fill="#fff"/>
+  <path d="M18.5 45.5 L28 28 L36 36 Z" fill="#fff" fill-opacity=".5"/>
+  <circle cx="32" cy="32" r="2.4" fill="#d4460c"/>
+</svg>
