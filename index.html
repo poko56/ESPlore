@@ -59,6 +59,7 @@ input:focus-visible{outline:none}
 .hero h2 .em{color:var(--acc)}
 .hero p{color:var(--mute);max-width:640px;margin-top:var(--s2)}
 .hero .btn{margin-top:var(--s5)}
+.job .go .i{width:18px;height:18px}
 .resume{display:flex;align-items:center;gap:var(--s5);background:var(--panel);border-radius:20px;padding:var(--s5)}
 .resume .rx{flex:1}
 .kick{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--acc);margin-bottom:var(--s1)}
@@ -138,8 +139,13 @@ details.tch .in{padding:0 var(--s4) var(--s4)}
 .tch label{display:flex;align-items:flex-start;gap:var(--s2);font-size:14px;margin:var(--s3) 0;cursor:pointer}
 .tch input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);margin-top:2px;flex:none}
 /* หน้าเข้าสู่ระบบ */
-.gate{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:56px;padding:var(--s5) 0 56px;align-items:start}
-.gl{list-style:none;padding:0;margin:var(--s2) 0 0;display:flex;flex-direction:column;gap:var(--s5)}
+.gate{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:56px;padding:var(--s6) 0 56px;align-items:center}
+.gh{font-size:clamp(26px,3.4vw,34px);max-width:620px}
+.gh .em{color:var(--acc)}
+.gs{color:var(--mute);margin-top:var(--s2)}
+.shot{margin:var(--s5) 0;border-radius:var(--r3);overflow:hidden;border:1px solid var(--line);background:#4f5f6a;aspect-ratio:1240/609}
+.shot img{display:block;width:100%;height:100%;object-fit:cover}
+.gl{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:var(--s4)}
 .gl li{display:flex;gap:var(--s3);align-items:flex-start}
 .gl .ti{width:40px;height:40px;border-radius:var(--r2);background:var(--accsoft);color:var(--acc);display:grid;place-items:center;flex:none}
 .gl b{display:block}.gl span span{font-size:14px;color:var(--mute)}
@@ -172,7 +178,8 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
 .flogo img{width:auto;display:block}
 .flogo img:first-child{height:64px}.flogo img:last-child{height:34px}
 .flogo .vr{width:1px;height:44px;background:var(--line)}
-@media (max-width:900px){.inst{display:none}.fbar{flex-direction:column;align-items:flex-start}.fbar p{text-align:left;margin-left:0}.fr{text-align:left;margin-left:0}.flinks{justify-content:flex-start}.grid{grid-template-columns:1fr}.gate{grid-template-columns:1fr;gap:var(--s6)}.gate .auth{order:-1}}
+@media (min-width:901px){.flogo .fsiet{display:none}}
+@media (max-width:900px){.inst{display:none}.fbar{flex-direction:column;align-items:flex-start}.fbar p{text-align:left;margin-left:0}.fr{text-align:left;margin-left:0}.flinks{justify-content:flex-start}.grid{grid-template-columns:1fr}.gate{grid-template-columns:1fr;gap:var(--s6);padding-top:var(--s5)}.gate .auth{order:-1}.shot{display:none}.gl{margin-top:var(--s4)}}
 @media (max-width:600px){
   .wrap{padding:0 var(--s4)}
   header p{display:none}
@@ -209,11 +216,16 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
     </div>
   </section>
   <section class="gate" id="gate" hidden aria-label="เข้าสู่ระบบ">
+    <div class="gx">
+    <h2 class="gh">สำรวจไฟฟ้าและ ESP32 <span class="em">ด้วยมือคุณเอง</span></h2>
+    <p class="gs">ต่อวงจร วัดค่า แก้โจทย์จากงานจริง ทีละบท</p>
+    <figure class="shot"><img src="img/lab-preview.webp" alt="ตัวอย่างห้องแล็บสามมิติ: บอร์ด ESP32 เบรดบอร์ดที่มี LED ติดอยู่ และมัลติมิเตอร์" width="1240" height="609" loading="lazy" decoding="async"></figure>
     <ul class="gl">
       <li><span class="ti" data-i="user"></span><span><b>บัญชีของใครของมัน</b><span>ความก้าวหน้า ดาว และวงจรในแซนด์บ็อกซ์ เก็บแยกตามบัญชี ใช้คอมเครื่องเดียวกันทั้งห้องได้</span></span></li>
       <li><span class="ti" data-i="board"></span><span><b>เรียนต่อได้ทุกเครื่อง</b><span>เริ่มที่ห้องแล็บ แล้วไปต่อที่บ้านหรือในมือถือ ข้อมูลตามไปด้วย</span></span></li>
       <li><span class="ti" data-i="award"></span><span><b>บัตรสรุปผลเป็นชื่อคุณ</b><span>ชื่อ ชั้น และเลขที่ที่ใส่ตอนสมัคร จะขึ้นบนบัตรสรุปผลท้ายบทสำหรับส่งครู</span></span></li>
     </ul>
+    </div>
     <div class="auth">
       <div id="vl">
         <h2 id="lh">เข้าสู่ระบบ</h2><p class="sub">ใช้ชื่อผู้ใช้และรหัสผ่านที่สมัครไว้</p>
@@ -279,12 +291,12 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
     </aside>
   </div>
 </main>
-<footer><div class="wrap fbar"><div class="flogo"><img src="img/kmitl-fight.webp" alt="KMITL FIGHT สถาบันเทคโนโลยีพระจอมเกล้าเจ้าคุณทหารลาดกระบัง" width="123" height="64"><span class="vr" aria-hidden="true"></span><img src="img/siet-kmitl.webp" alt="SIET คณะครุศาสตร์อุตสาหกรรมและเทคโนโลยี สถาบันเทคโนโลยีพระจอมเกล้าเจ้าคุณทหารลาดกระบัง" width="187" height="32"></div><div class="fr"><p id="foot">ข้อมูลผู้เรียนและความก้าวหน้าเก็บไว้ในเบราว์เซอร์ของเครื่องนี้เท่านั้น · ใช้ได้บนคอมพิวเตอร์และแท็บเล็ต</p><nav class="flinks" aria-label="ลิงก์ท้ายหน้า"><a href="about.html">เกี่ยวกับ · เครดิต · การใช้ AI</a><a href="guide.html">คู่มือการใช้สื่อ</a><a href="principles.html">หลักการสอน</a></nav></div></div></footer>
+<footer><div class="wrap fbar"><div class="flogo"><img src="img/kmitl-fight.webp" alt="KMITL FIGHT สถาบันเทคโนโลยีพระจอมเกล้าเจ้าคุณทหารลาดกระบัง" width="123" height="64"><span class="vr fsiet" aria-hidden="true"></span><img class="fsiet" src="img/siet-kmitl.webp" alt="SIET คณะครุศาสตร์อุตสาหกรรมและเทคโนโลยี สถาบันเทคโนโลยีพระจอมเกล้าเจ้าคุณทหารลาดกระบัง" width="187" height="32"></div><div class="fr"><p id="foot">ข้อมูลผู้เรียนและความก้าวหน้าเก็บไว้ในเบราว์เซอร์ของเครื่องนี้เท่านั้น · ใช้ได้บนคอมพิวเตอร์และแท็บเล็ต</p><nav class="flinks" aria-label="ลิงก์ท้ายหน้า"><a href="about.html">เกี่ยวกับ · เครดิต · การใช้ AI</a><a href="guide.html">คู่มือการใช้สื่อ</a><a href="principles.html">หลักการสอน</a></nav></div></div></footer>
 <script src="js/icons.js?v=17"></script>
 <script src="js/voice.js?v=15"></script>
 <script src="js/progress.js?v=18"></script>
 <script src="js/auth.js?v=16"></script>
-<script src="js/classroom.js?v=2"></script>
+<script src="js/classroom.js?v=3"></script>
 <script src="js/lesson0.js?v=16"></script>
 <script src="js/lesson1.js?v=17"></script>
 <script src="js/lesson2.js?v=2"></script>
@@ -305,6 +317,8 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
     { id: 5, title: 'สวนอัจฉริยะของลุงชาวสวน: เซนเซอร์และ IoT', customer: 'ลุงชาวสวน' },
   ];
   let ALL = sessionStorage.getItem('esp32lab.all') === '1';
+  /* ห้องที่พิมพ์เป็นตัวเลขล้วน เช่น 231 ให้มีคำว่า "ห้อง" นำหน้า ถ้ามีคำกำกับอยู่แล้ว (ปวช.1/2, ชฟ.2) ใช้ตามเดิม */
+  const roomLb = (r) => { r = String(r || '').trim(); return !r ? '' : /^[0-9]/.test(r) ? 'ห้อง ' + r : r; };
   const href = (id) => `sandbox.html#lesson=${id}${ALL ? '&all' : ''}`;
   const stat = (L) => {
     const st = PROG.peek(L.id); if (!st) return { pct: 0, stars: 0, started: false, done: false, time: 0 };
@@ -326,16 +340,16 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
       return `<article class="job${s.done ? ' done' : ''}${hot ? ' next' : ''}">
         <div class="no">${L.id === 0 ? 'ปูพื้น' : 'บทที่'}<b>${L.id}</b></div>
         <div><h3>${esc(L.title)}</h3><p class="cust">${esc(L.customer || '')} <span class="dot" aria-hidden="true"></span> ${esc(L.time || '')}</p>
-          <div class="row">${s.done ? `<span class="done-lb">${I('check')}จบแล้ว</span>` : `<div class="bar" role="progressbar" aria-label="ความก้าวหน้า ${esc(L.no)}" aria-valuenow="${s.pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${s.pct}%"></i></div><span class="pct">${s.pct}%</span>`}
-            <span class="stars" role="img" aria-label="${s.stars} ดาว จาก 3">${[0, 1, 2].map((i) => I('star', i < s.stars ? 'on' : '')).join('')}</span></div></div>
-        <a class="btn go" href="${href(L.id)}" aria-label="${btn} ${esc(L.no)}">${btn}</a></article>`;
+          ${s.started || s.done ? `<div class="row">${s.done ? `<span class="done-lb">${I('check')}จบแล้ว</span>` : `<div class="bar" role="progressbar" aria-label="ความก้าวหน้า ${esc(L.no)}" aria-valuenow="${s.pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${s.pct}%"></i></div><span class="pct">${s.pct}%</span>`}
+            <span class="stars" role="img" aria-label="${s.stars} ดาว จาก 3">${[0, 1, 2].map((i) => I('star', i < s.stars ? 'on' : '')).join('')}</span></div>` : ''}</div>
+        <a class="btn go${hot && fresh ? ' pri' : ''}" href="${href(L.id)}" aria-label="${btn} ${esc(L.no)}">${btn}${hot ? I('right') : ''}</a></article>`;
     }).join('');
     const soon = SOON.filter((q) => !Ls.some((L) => L.id === q.id));   // บทที่เปิดแล้วไม่ต้องแสดงซ้ำ
     $('#soon').hidden = !soon.length;
     $('#soon').innerHTML = soon.length ? `<details><summary>อีก ${soon.length} บท กำลังพัฒนา</summary><ol>${soon.map((L) => `<li><b>${L.id}</b><span>${esc(L.title)}</span></li>`).join('')}</ol></details>` : '';
     /* ส่วนบนสุด: คนใหม่เห็นคำแนะนำ คนที่เคยเรียนเห็นปุ่มเรียนต่อปุ่มเดียว */
     const p = PROG.profile(), first = (p.name || '').trim().split(/\s+/)[0];
-    $('#hero').hidden = !fresh; $('#start').hidden = !fresh; $('#contw').hidden = fresh;
+    $('#hero').hidden = !fresh; $('#start').hidden = true; $('#contw').hidden = fresh;
     $('#start').href = href(Ls[0].id);
     if (!fresh) {
       const st = PROG.peek(next.id) || {}, at = Math.min(st.at || 0, next.steps.length - 1), step = next.steps[at];
@@ -349,7 +363,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
       $('#cont').setAttribute('aria-label', `${$('#contt').textContent} ${next.no}`);
     }
     $('#pn').textContent = p.name || 'ยังไม่ได้ใส่ชื่อ';
-    $('#pr').textContent = p.name ? [p.room, p.no ? 'เลขที่ ' + p.no : ''].filter(Boolean).join(' · ') || 'ผู้เรียน' : 'ใส่ชื่อเพื่อให้บัตรสรุปผลเป็นของคุณ';
+    $('#pr').textContent = p.name ? [roomLb(p.room), p.no ? 'เลขที่ ' + p.no : ''].filter(Boolean).join(' · ') || 'ผู้เรียน' : 'ใส่ชื่อเพื่อให้บัตรสรุปผลเป็นของคุณ';
     $('#av').textContent = (p.name || '?').trim().charAt(0) || '?';
     $('#s1').textContent = S.filter((x) => x.done).length;
     $('#s2').textContent = S.reduce((a, x) => a + x.stars, 0);
@@ -411,7 +425,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
     if (srv) { $('#foot').textContent = 'เรียนต่อได้ทุกเครื่อง · ใช้เครื่องร่วมกัน อย่าลืมออกจากระบบ'; rs.dataset.lb = 'ล้างความก้าวหน้าของบัญชีนี้'; rs.innerHTML = I('reset') + rs.dataset.lb; }
     render();
   }
-  function showGate() { $('#foot').textContent = 'บันทึกไว้ในบัญชี เรียนต่อได้ทุกเครื่อง'; $('#gate').hidden = false; $('#appg').hidden = true; $('#contw').hidden = true; $('#hero').hidden = false; $('#start').hidden = true; ICON.hydrate(document.body); if (safeNext()) $('#lh').textContent = 'เข้าสู่ระบบก่อนเรียนต่อ'; }
+  function showGate() { $('#foot').textContent = 'บันทึกไว้ในบัญชี เรียนต่อได้ทุกเครื่อง'; $('#gate').hidden = false; $('#appg').hidden = true; $('#contw').hidden = true; $('#hero').hidden = true; $('#start').hidden = true; ICON.hydrate(document.body); if (safeNext()) $('#lh').textContent = 'เข้าสู่ระบบก่อนเรียนต่อ'; }
   addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });   // กลับมาจากหน้าบทเรียนด้วยปุ่มย้อนกลับ: โหลดความก้าวหน้าล่าสุด
   AUTH.ready.then(() => { if (AUTH.mode === 'server' && !AUTH.user) showGate(); else showApp(); });
 })();
