@@ -149,6 +149,12 @@ button,select,input{font:inherit;color:inherit}
 .flowb{position:absolute;right:10px;top:58px;display:inline-flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--bg) 92%,transparent);border:1px solid var(--line);border-radius:12px;padding:4px 12px;min-height:38px;cursor:pointer;font-size:14px;color:var(--mute);box-shadow:0 4px 16px rgba(0,0,0,.08)}
 .flowb:hover{color:var(--sidehi);border-color:var(--sidehi)}
 .flowb[aria-pressed=true]{background:#2a2d32;color:#ffe14d;border-color:#2a2d32}
+.kbb{padding:4px 9px}.kbb .i{width:20px;height:20px}.kbb[aria-expanded=true]{background:var(--accsoft);color:var(--acc)}
+.keys{position:absolute;right:10px;top:58px;z-index:8;width:min(300px,calc(100% - 20px));padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.16)}
+.keys h3{font-size:15px;margin:0 0 8px}
+.keys dl{display:grid;grid-template-columns:auto 1fr;gap:7px 12px;margin:0;font-size:14px;align-items:center}
+.keys dt{white-space:nowrap}.keys dd{margin:0;color:var(--mute)}.keys kbd+kbd{margin-left:3px}
+@media (hover:none) and (pointer:coarse){.kbb,.keys{display:none}}
 .flowb .i{width:18px;height:18px}
 /* มิเตอร์: หน้าตาเหมือนมิเตอร์บนโต๊ะ */
 .mface{background:#f5c518;border-radius:22px;padding:12px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12),0 2px 6px rgba(0,0,0,.12);margin:4px 0 8px}
@@ -303,7 +309,21 @@ kbd{font:12px "IBM Plex Mono",monospace;border:1px solid var(--line);border-radi
   </div>
   <button class="flowb" id="flowbtn" aria-pressed="false" title="ดูทางเดินกระแส (F): จุดเหลืองวิ่งตามทิศกระแส" data-i="bolt">ดูกระแส</button>
   <div class="views" role="group" aria-label="มุมกล้อง">
-    <button class="vb" id="home">มุมรวม</button><button class="vb" id="zoombb">เบรดบอร์ด</button><button class="vb" id="zoomesp">ESP32</button><button class="vb" id="topview">มองจากบน</button>
+    <button class="vb" id="home" title="มุมรวม (กด 1)" aria-keyshortcuts="1">มุมรวม</button><button class="vb" id="zoombb" title="เบรดบอร์ด (กด 2)" aria-keyshortcuts="2">เบรดบอร์ด</button><button class="vb" id="zoomesp" title="ESP32 (กด 3)" aria-keyshortcuts="3">ESP32</button><button class="vb" id="topview" title="มองจากบน (กด 4)" aria-keyshortcuts="4">มองจากบน</button><button class="vb kbb" id="keysbtn" data-i="keys" title="แป้นลัด (กด ?)" aria-label="แป้นลัด" aria-expanded="false" aria-controls="keys"></button>
+  </div>
+  <div class="card keys" id="keys" hidden role="dialog" aria-label="แป้นลัด">
+    <h3>แป้นลัด</h3>
+    <dl>
+      <dt><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd></dt><dd>เลื่อนมุมมอง</dd>
+      <dt><kbd>Shift</kbd> + <kbd>←</kbd><kbd>→</kbd></dt><dd>หมุนรอบโต๊ะ</dd>
+      <dt><kbd>Shift</kbd> + <kbd>↑</kbd><kbd>↓</kbd></dt><dd>ก้ม / เงย</dd>
+      <dt><kbd>+</kbd><kbd>−</kbd></dt><dd>ซูมเข้า / ออก</dd>
+      <dt><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd></dt><dd>มุมกล้องตามปุ่มด้านบน</dd>
+      <dt><kbd>F</kbd></dt><dd>ดูกระแส</dd>
+      <dt><kbd>R</kbd></dt><dd>หมุนชิ้นส่วน</dd>
+      <dt><kbd>Del</kbd></dt><dd>ลบที่เลือก</dd>
+      <dt><kbd>Esc</kbd></dt><dd>ยกเลิก</dd>
+    </dl>
   </div>
   <div class="mchip" id="mchip" hidden aria-live="polite"></div>
   <div class="card exinfo" id="exinfo" hidden><span id="exbody"></span><button id="exclose" aria-label="ปิดคำอธิบายตัวอย่าง">×</button></div>
@@ -373,7 +393,7 @@ kbd{font:12px "IBM Plex Mono",monospace;border:1px solid var(--line);border-radi
 <script src="vendor/three/RoomEnvironment.js"></script>
 <script src="vendor/three/RoundedBoxGeometry.js"></script>
 <script>if(!window.THREE){document.getElementById('loadn').textContent='โหลดเครื่องมือ 3 มิติไม่สำเร็จ ตรวจการเชื่อมต่ออินเทอร์เน็ตแล้วรีเฟรชหน้า'}</script>
-<script src="js/icons.js?v=17"></script>
+<script src="js/icons.js?v=18"></script>
 <script src="js/voice.js?v=15"></script>
 <script src="js/progress.js?v=18"></script>
 <script src="js/auth.js?v=16"></script>
@@ -385,7 +405,7 @@ kbd{font:12px "IBM Plex Mono",monospace;border:1px solid var(--line);border-radi
 <script src="js/sim.js?v=15"></script>
 <script src="js/parts.js?v=17"></script>
 <script src="js/examples.js?v=16"></script>
-<script src="js/sandbox.js?v=20"></script>
+<script src="js/sandbox.js?v=21"></script>
 <script src="js/lesson0.js?v=16"></script>
 <script src="js/lesson1.js?v=17"></script>
 <script src="js/lesson2.js?v=2"></script>

@@ -762,11 +762,25 @@
     e.preventDefault(); e.stopImmediatePropagation();
     p.p[p.def.wheel] = clamp(p.p[p.def.wheel] + (e.deltaY < 0 ? 4 : -4), 0, 100); dirty(); renderSel(); save();
   }, { capture: true, passive: false });
+  /* แป้นลัด: อ่านตำแหน่งปุ่ม (e.code) จึงใช้ได้แม้ตั้งแป้นพิมพ์เป็นภาษาไทย
+     ลูกศร = เลื่อนมุมมอง · Shift+ลูกศร = หมุนรอบ/ก้มเงย · + − = ซูม · 1–4 = มุมกล้องสำเร็จรูป */
+  const CAMK = { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd', Equal: 'in', NumpadAdd: 'in', Minus: 'out', NumpadSubtract: 'out' };
+  const VIEWK = { Digit1: 'home', Digit2: 'bb', Digit3: 'esp', Digit4: 'top', Numpad1: 'home', Numpad2: 'bb', Numpad3: 'esp', Numpad4: 'top' };
+  /* บางอุปกรณ์ไม่บอกตำแหน่งปุ่ม (code ว่าง) จึงดูจากตัวอักษรแทน */
+  const camName = (e) => CAMK[e.code] || ((!e.code || e.code === 'Unidentified') ? { '+': 'in', '=': 'in', '-': 'out', '_': 'out' }[e.key] : undefined);
+  const camKeys = new Map(); let camShift = false; /* ชื่อแป้น → เวลาที่กด/ปล่อย (กดแตะสั้น ๆ ก็ขยับอย่างน้อย 0.14 วินาที) */
   addEventListener('keydown', (e) => {
-    if (e.target.closest('textarea,input,select')) return;
-    const k = e.key.toLowerCase();
-    if (k === 'escape') { cancelAll(); select(null); hint('พร้อมใช้งาน'); }
-    else if (k === 'r') { if (ghost) { ghost.pt.rot = (ghost.pt.rot + 1) % 4; hint('หมุนแล้ว · เลื่อนเมาส์เพื่อดูตำแหน่งใหม่'); } else if (sel) rotate(sel); }
+    camShift = e.shiftKey;
+    if (e.defaultPrevented || (e.target.closest && e.target.closest('textarea,input,select,[contenteditable],[role=slider]'))) return;
+    const mod = e.ctrlKey || e.metaKey || e.altKey, ready = window.LAB && LAB.ready;
+    const k = /^Key[A-Z]$/.test(e.code) ? e.code.slice(3).toLowerCase() : e.key.toLowerCase();
+    const cn = camName(e);
+    if (!mod && ready && cn) { e.preventDefault(); if (!camKeys.size) tw = null; const c = camKeys.get(cn); if (c) c.up = Infinity; else camKeys.set(cn, { t0: performance.now(), up: Infinity }); return; }
+    if (!mod && ready && VIEWK[e.code]) { if (!e.repeat) VIEWS[VIEWK[e.code]](); return; }
+    if (!mod && ((e.code === 'Slash' && e.shiftKey) || e.key === '?')) { e.preventDefault(); keysPop(); return; }
+    if (k === 'escape') { keysPop(false); cancelAll(); select(null); hint('พร้อมใช้งาน'); return; }
+    if (mod && !(k === 'z' && (e.ctrlKey || e.metaKey))) return;
+    if (k === 'r') { if (ghost) { ghost.pt.rot = (ghost.pt.rot + 1) % 4; hint('หมุนแล้ว · เลื่อนเมาส์เพื่อดูตำแหน่งใหม่'); } else if (sel) rotate(sel); }
     else if ((k === 'delete' || k === 'backspace') && (sel || selW)) { snapshot(); if (sel) removePart(sel); else { removeWire(selW); selW = null; renderSel(); } dirty(); save(); }
     else if (k === 'z' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); undo(); }
     else if (k === 'w') setMode('select');
@@ -774,6 +788,8 @@
     else if (k === 'd') setMode('delete');
     else if (k === 'f') setFlow(!flow.on);
   });
+  addEventListener('keyup', (e) => { camShift = e.shiftKey; const c = camKeys.get(camName(e)); if (c) c.up = Math.max(performance.now(), c.t0 + 140); });
+  addEventListener('blur', () => { camKeys.clear(); camShift = false; });
   $('#flowbtn').onclick = () => { audio(); setFlow(!flow.on); };
 
   /* ================= UI ================= */
@@ -1341,6 +1357,39 @@
   $('#topview').onclick = () => { const c = V3(-2, 0, 0.5); fly(c.clone().add(V3(0, 34, 0.5)), c); };
   $('#zoombb').onclick = () => { const c = V3(0, BB.H, 0); fly(c.clone().add(V3(0, 13, 10)), c); };
   $('#zoomesp').onclick = () => { const c = V3(DOCKX, 1, 0); fly(c.clone().add(V3(0, 9, 7.5)), c); };
+  /* ขยับกล้องตามแป้นที่กดค้างอยู่ ความเร็วเลื่อน/ซูมตามระยะกล้อง เลยรู้สึกเท่ากันทั้งตอนมองใกล้และไกล */
+  const kOff = V3(), kFw = V3(), kRt = V3(), kSph = new T.Spherical();
+  function camKeyTick(dt) {
+    if (!camKeys.size) return;
+    const now = performance.now();
+    const x = camKeys.has('r') - camKeys.has('l'), y = camKeys.has('u') - camKeys.has('d'), z = camKeys.has('out') - camKeys.has('in');
+    const off = kOff.subVectors(cam.position, ctl.target);
+    if (camShift && (x || y)) {
+      kSph.setFromVector3(off);
+      kSph.theta += x * 1.5 * dt;
+      kSph.phi = clamp(kSph.phi - y * 1.1 * dt, 0.08, ctl.maxPolarAngle);
+      off.setFromSpherical(kSph);
+    } else if (x || y) {
+      const fw = kFw.copy(off).negate().setY(0);
+      if (fw.lengthSq() < 1e-4) fw.set(0, 1, 0).applyQuaternion(cam.quaternion).setY(0);
+      fw.normalize(); kRt.set(-fw.z, 0, fw.x);
+      const sp = off.length() * 0.75 * dt;
+      ctl.target.addScaledVector(kRt, x * sp).addScaledVector(fw, y * sp);
+      ctl.target.x = clamp(ctl.target.x, -45, 45); ctl.target.z = clamp(ctl.target.z, -35, 35);
+    }
+    if (z) off.setLength(clamp(off.length() * Math.exp(z * 1.5 * dt), ctl.minDistance, ctl.maxDistance));
+    cam.position.copy(ctl.target).add(off);
+    camKeys.forEach((c, n) => { if (now >= c.up) camKeys.delete(n); });
+  }
+  /* กล่องรายการแป้นลัด (ปุ่มรูปคีย์บอร์ดข้างมุมกล้อง หรือกด ?) */
+  const keysEl = $('#keys'), keysBtn = $('#keysbtn');
+  function keysPop(open) {
+    if (!keysEl) return;
+    const on = open === undefined ? keysEl.hidden : open;
+    keysEl.hidden = !on; keysBtn.setAttribute('aria-expanded', on);
+  }
+  if (keysBtn) keysBtn.onclick = (e) => { e.stopPropagation(); keysPop(); };
+  document.addEventListener('pointerdown', (e) => { if (keysEl && !keysEl.hidden && !e.target.closest('#keys,#keysbtn')) keysPop(false); });
 
   /* ================= เริ่มต้น ================= */
   const resize = () => { const r = stage.getBoundingClientRect(); R.setSize(r.width, r.height, false); cam.aspect = r.width / Math.max(1, r.height); cam.updateProjectionMatrix(); };
@@ -1555,6 +1604,7 @@
     const dt = Math.min(clk.getDelta(), 0.05); clock += dt; frameN++;
     try {
     if (tw) { tw.k = Math.min(1, tw.k + dt / tw.d); const e = tw.k < 0.5 ? 4 * tw.k ** 3 : 1 - (-2 * tw.k + 2) ** 3 / 2; cam.position.lerpVectors(tw.p0, tw.p1, e); ctl.target.lerpVectors(tw.t0, tw.t1, e); if (tw.k >= 1) tw = null; }
+    camKeyTick(dt);
     ctl.update();
     if (motionT > 0) { motionT -= dt; if (motionT <= 0) { env.motion = false; dirty(); } }
     solve();

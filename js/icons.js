@@ -56,6 +56,7 @@
     wrench: '<path d="M14.6 4.2a4.5 4.5 0 015.2 5.6l-2.6-.7-1.6-1.6-.7-2.6zM15.6 9.6L6.5 18.7a1.9 1.9 0 01-2.7-2.7l9.1-9.1"/>',
     plug: '<path d="M9 3v5M15 3v5M6.5 8h11v3a5.5 5.5 0 01-11 0zM12 16.5V21"/>',
     cube: '<path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M4 7.4l8 4.6 8-4.6M12 12v9.2"/>',
+    keys: '<rect x="2.5" y="6" width="19" height="12" rx="2.2"/><path d="M6.5 10h.01M9.5 10h.01M12.5 10h.01M15.5 10h.01M18 10h.01M6.5 13.5h.01M18 13.5h.01M9 14.2h6"/>',
   };
   window.ICON = (n, cls) => `<svg class="i${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${P[n] || ''}</svg>`;
   window.ICON.has = (n) => !!P[n];
