@@ -364,7 +364,7 @@
     solDirty = false;
     return sol;
   }
-  const dirty = () => { solDirty = true; };
+  const dirty = () => { solDirty = true; if (typeof flow !== 'undefined') flow.at = -1; };
   const Vn = (n) => (sol ? sol.v(n) : 0);
   const In = (id) => { const e = elemById.get(id); return e ? e.i || 0 : 0; };
   /* ขาของอุปกรณ์ "ต่อถึง" ขา GPIO: อยู่โหนดเดียวกัน หรือคั่นด้วยตัวต้านทานไม่เกิน 2.2 kΩ */
@@ -545,6 +545,16 @@
   const TH = { red: 'แดง', black: 'ดำ' };
   const pinDesc = (pt, i) => (pt && pt.def.pinInfo && pt.def.pinInfo[i]) || '';
   const voltTag = (node) => (sol ? `<small class="v">${F.V(Vn(nodeOf(node)))}</small>` : '');
+  /* กระแสที่ขา: บวก = ไหลออกจากขาเข้าวงจร (ขาอุปกรณ์) หรือบอร์ดจ่ายออก (ขาบอร์ด) */
+  const ampTag = (k, who) => { if (!sol) return ''; const i = pinFlow(k); if (Math.abs(i) < 1e-6) return ''; return `<small class="v">กระแส ${F.I(Math.abs(i))} ${who === 'บอร์ด' ? (i > 0 ? 'บอร์ดจ่ายออก' : 'ไหลเข้าบอร์ด') : i > 0 ? 'ไหลออกจากขานี้' : 'ไหลเข้าขานี้'}</small>`; };
+  function wireTip(w) {
+    const A = term(w.a), B = term(w.b); let s = `สายจัมเปอร์${WCOL[w.col]}<small>${esc(A.name)} ↔ ${esc(B.name)}</small>`;
+    if (!sol) return s;
+    const f = wireFlow(w);
+    s += `<small class="v">${F.V(Vn(nodeOf(A.base)))} · ${f ? 'กระแส ' + F.I(f.i) : 'ไม่มีกระแสไหล'}</small>`;
+    if (f) s += `<small>ไหลจาก ${esc((term(f.from) || A).name.replace(/^บอร์ด ESP32: /, 'ESP32 '))} ไป ${esc((term(f.to) || B).name.replace(/^บอร์ด ESP32: /, 'ESP32 '))}</small>`;
+    return s;
+  }
   function termLabel(t) {
     const x = term(t); if (!x) return '';
     let s = esc(x.name), d = '';
@@ -589,10 +599,10 @@
     else if (p.knob) html = `สวิตช์เลือกย่าน: ${esc(MPOS[meterS.pos].n)}<small>คลิกเพื่อหมุนตามเข็มทีละช่อง (Shift+คลิก หมุนทวนเข็ม) · ลากวนเป็นวงกลม หรือเลื่อนล้อเมาส์เพื่อหมุน</small>`;
     else if (p.jack) html = JACKTIP[p.jack];
     else if (t) html = termLabel(p.term);
-    else if (legT) html = `${esc(p.part.def.name)}: ${esc(p.part.def.pins[p.pin])}` + (pinDesc(p.part, p.pin) ? `<small>${esc(pinDesc(p.part, p.pin))}</small>` : '') + voltTag(legT.base);
-    else if (p.esp) html = `ESP32 ขา ${esc(PININFO.espName(p.esp.lb))}<small>${esc(PININFO.esp(p.esp.lb))}</small>` + voltTag(S.labelNode(p.esp.lb));
+    else if (legT) html = `${esc(p.part.def.name)}: ${esc(p.part.def.pins[p.pin])}` + (pinDesc(p.part, p.pin) ? `<small>${esc(pinDesc(p.part, p.pin))}</small>` : '') + voltTag(legT.base) + ampTag(`p:${p.part.uid}:${p.pin}`, 'ขานี้');
+    else if (p.esp) html = `ESP32 ขา ${esc(PININFO.espName(p.esp.lb))}<small>${esc(PININFO.esp(p.esp.lb))}</small>` + voltTag(S.labelNode(p.esp.lb)) + ampTag('hub:' + S.labelNode(p.esp.lb), 'บอร์ด');
     else if (p.part) html = esc(p.part.def.name) + `<small>${esc(p.part.def.tip || '')}</small><small>ชี้ที่ขาเพื่อดูหน้าที่ของแต่ละขา</small>`;
-    else if (p.wire) html = 'สายจัมเปอร์ ' + WCOL[p.wire.col] + `<small>${esc(term(p.wire.a).name)} ↔ ${esc(term(p.wire.b).name)}</small>`;
+    else if (p.wire) html = wireTip(p.wire);
     if (html) { tipEl.innerHTML = html; tipEl.hidden = false; const r = stage.getBoundingClientRect(); tipEl.style.left = clamp(e.clientX - r.left + 14, 4, r.width - 290) + 'px'; tipEl.style.top = clamp(e.clientY - r.top + 16, 4, r.height - 120) + 'px'; }
     else tipEl.hidden = true;
     cv.style.cursor = p.probe || p.knob || p.jack ? 'pointer' : t || p.esp || (legT && mode === 'meter') ? 'crosshair' : p.part ? (mode === 'delete' ? 'not-allowed' : 'grab') : p.wire && mode === 'delete' ? 'not-allowed' : 'default';
@@ -713,7 +723,7 @@
   });
   const up = (e) => {
     ctl.enabled = true;
-    if (down && down.press) { down.press.st.pressed = false; dirty(); down = null; return; }
+    if (down && down.press) { const pp = down.press; pp.st.pressed = false; dirty(); down = null; if (mode === 'select' && sel !== pp) select(pp); else updFace(); return; }
     if (ghost) { if (!down || drag || Math.hypot(e.clientX - down.x, e.clientY - down.y) < 6) { moveGhost(e); dropGhost(); } drag = false; down = null; return; }
     if (!down) return;
     if (down.knob) { const dr = down.kdrag; down = null; if (!dr) turnKnob(e.shiftKey ? -1 : 1); return; }
@@ -762,7 +772,9 @@
     else if (k === 'w') setMode('select');
     else if (k === 'm') setMode('meter');
     else if (k === 'd') setMode('delete');
+    else if (k === 'f') setFlow(!flow.on);
   });
+  $('#flowbtn').onclick = () => { audio(); setFlow(!flow.on); };
 
   /* ================= UI ================= */
   const hintEl = $('#hint');
@@ -828,31 +840,224 @@
   function renderSel() {
     if (selW) {
       const w = selW;
-      selEl.innerHTML = `<h3>สายจัมเปอร์${WCOL[w.col]}</h3><p class="mute">${esc(term(w.a).name)}<br>↔ ${esc(term(w.b).name)}</p><p class="mute">กดปุ่ม "สีสาย" ด้านบนเพื่อเปลี่ยนสี</p><div class="row"><button class="btn bad" id="delw">ลบสายนี้</button></div>`;
+      selEl.innerHTML = `<h3>สายจัมเปอร์${WCOL[w.col]}</h3><div class="dface wire"><span class="wsw" style="--wc:#${(K.wire[w.col] || K.wire.red).color.getHexString()}"></span><div class="flcd" id="fst"></div></div><p class="mute">${esc(term(w.a).name)}<br>↔ ${esc(term(w.b).name)}</p><p class="mute">กดปุ่ม "สีสาย" ด้านบนเพื่อเปลี่ยนสี</p><div class="row"><button class="btn bad" id="delw">ลบสายนี้</button></div>`;
       $('#delw').onclick = () => { snapshot(); removeWire(w); selW = null; renderSel(); dirty(); save(); };
-      openTab('part'); return;
+      openTab('part'); updFace(); return;
     }
     if (!sel) { selEl.innerHTML = `<p class="mute">คลิกชิ้นส่วนบนโต๊ะเพื่อดูค่าและปรับแต่ง</p>`; return; }
     const pt = sel, d = pt.def;
-    let h = `<h3>${esc(d.name)}</h3><p class="mute">${esc(d.tip || '')}</p>`;
+    let h = `<h3>${esc(d.name)}</h3>` + faceHTML(pt) + `<p class="mute">${esc(d.tip || '')}</p>`;
     (d.ui || []).forEach((u) => {
       if (u.type === 'select') h += `<label class="fld"><span>${esc(u.label)}</span><select data-k="${u.k}">${u.opts.map(([v, t]) => `<option value="${v}"${String(pt.p[u.k]) === String(v) ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
       if (u.type === 'range') h += `<label class="fld"><span>${esc(u.label)} <b id="rv-${u.k}">${pt.p[u.k]}${u.unit || ''}</b></span><input type="range" data-k="${u.k}" min="${u.min}" max="${u.max}" value="${pt.p[u.k]}"></label>`;
     });
-    h += `<dl class="kv" id="kv"></dl>`;
     h += `<h4>ขาของชิ้นนี้</h4><ul class="pins">${d.pins.map((n, i) => { const t = term(`p:${pt.uid}:${i}`); const at = d.mount === 'bb' ? BB.name(pt.holes[i][0], pt.holes[i][1]) : (occ.get(`p:${pt.uid}:${i}`) ? 'ต่อสายแล้ว' : 'ยังไม่ได้ต่อ'); return `<li><b>${esc(n)}</b><span>${esc(at)}</span></li>`; }).join('')}</ul>`;
     h += `<div class="row"><button class="btn" id="rot">หมุน 90° (R)</button><button class="btn bad" id="del">ลบ (Delete)</button>${pt.st.burnt ? '<button class="btn ok" id="fix">เปลี่ยนชิ้นใหม่</button>' : ''}</div>`;
-    selEl.innerHTML = h;
+    selEl.innerHTML = h; bindFace(pt);
     selEl.querySelectorAll('select[data-k]').forEach((s) => s.addEventListener('change', () => { snapshot(); const u = d.ui.find((q) => q.k === s.dataset.k); pt.p[u.k] = isNaN(+s.value) ? s.value : +s.value; if (u.rebuild) { buildVis(pt); occupy(pt, false); place(pt, pt.at, pt.rot); } else if (pt.vis.setProps) pt.vis.setProps(); netDirty = true; dirty(); save(); }));
-    selEl.querySelectorAll('input[type=range][data-k]').forEach((s) => s.addEventListener('input', () => { pt.p[s.dataset.k] = +s.value; $('#rv-' + s.dataset.k).textContent = s.value + ((d.ui.find((q) => q.k === s.dataset.k) || {}).unit || ''); dirty(); save(); }));
+    selEl.querySelectorAll('input[type=range][data-k]').forEach((s) => s.addEventListener('input', () => { pt.p[s.dataset.k] = +s.value; $('#rv-' + s.dataset.k).textContent = s.value + ((d.ui.find((q) => q.k === s.dataset.k) || {}).unit || ''); dirty(); save(); updFace(); }));
     $('#rot').onclick = () => rotate(pt);
     $('#del').onclick = () => { snapshot(); removePart(pt); dirty(); save(); };
     if ($('#fix')) $('#fix').onclick = () => { pt.st = {}; buildVis(pt); occupy(pt, false); place(pt, pt.at, pt.rot); netDirty = true; dirty(); renderSel(); };
-    updKV();
+    updKV(); updFace();
   }
   function updKV() {
     const kv = $('#kv'); if (!kv || !sel || !sol) return;
     try { kv.innerHTML = (sel.def.info ? sel.def.info(sel, C) : []).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join(''); } catch (e) { kv.innerHTML = ''; }
+  }
+
+
+  /* ---------- หน้าตาอุปกรณ์ที่เลือก: ภาพจริงของชิ้น + ตัวควบคุมที่หน้าตาเหมือนของจริง ----------
+     LED เป็นหลอดที่สว่างตามกระแส · สวิตช์ปุ่มกดกดค้างได้ · สวิตช์เลื่อนเลื่อนได้ · โพเทนชิโอมิเตอร์หมุนได้
+     ชิ้นอื่นแสดงค่าที่อ่านได้บนจอแบบ LCD */
+  const LEDHEX = { red: '#ff2a1a', yellow: '#ffc21a', green: '#1fd655', blue: '#2a6bff', white: '#f4f7ff' };
+  const faceKind = (pt) => (pt.id === 'led' ? 'led' : pt.id === 'rgb' ? 'rgb' : pt.def.press ? 'press' : pt.def.toggle ? 'toggle' : pt.def.wheel ? 'knob' : 'gen');
+  function faceHTML(pt) {
+    const k = faceKind(pt);
+    let c = '';
+    if (k === 'led' || k === 'rgb') c = `<span class="lamp" id="flamp" role="img" aria-label="หลอด LED"></span>`;
+    else if (k === 'press') c = `<button type="button" class="fpress" id="fpress" aria-pressed="false" style="--cap:${esc(pt.p.cap || '#e23a2c')}">กดค้าง</button>`;
+    else if (k === 'toggle') c = `<button type="button" class="fslide" id="fslide" role="switch" aria-checked="false" aria-label="เลื่อนสวิตช์"><i></i></button>`;
+    else if (k === 'knob') c = `<span class="fknob" id="fknob" role="slider" tabindex="0" aria-label="หมุนโพเทนชิโอมิเตอร์" aria-valuemin="0" aria-valuemax="100"><i></i></span>`;
+    return `<div class="dface k-${k}"><div class="dimg"><img alt="" src="${thumbs[pt.id] || ''}"></div><div class="dctl">${c}<div class="flcd" id="fst"></div></div></div>`;
+  }
+  function bindFace(pt) {
+    const pr = $('#fpress');
+    if (pr) {
+      const set = (on) => { if (!!pt.st.pressed === on) return; pt.st.pressed = on; dirty(); pr.setAttribute('aria-pressed', String(on)); updFace(); };
+      pr.onpointerdown = (e) => { e.preventDefault(); try { pr.setPointerCapture(e.pointerId); } catch (x) { /* ไม่เป็นไร */ } audio(); set(true); };
+      pr.onpointerup = pr.onpointercancel = pr.onlostpointercapture = () => set(false);
+      pr.onkeydown = (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); set(true); } };
+      pr.onkeyup = (e) => { if (e.key === ' ' || e.key === 'Enter') set(false); };
+      pr.onblur = () => set(false);
+    }
+    const sl = $('#fslide');
+    if (sl) sl.onclick = () => { audio(); pt.st.on = !pt.st.on; click(); dirty(); updFace(); };
+    const kn = $('#fknob');
+    if (kn) {
+      const k = pt.def.wheel, put = (v) => { v = Math.round(clamp(v, 0, 100)); if (v === pt.p[k]) return; pt.p[k] = v; const r = selEl.querySelector(`input[data-k="${k}"]`); if (r) { r.value = v; const lb = $('#rv-' + k); if (lb) lb.textContent = v + '%'; } dirty(); save(); updFace(); };
+      const ang = (e) => { const b = kn.getBoundingClientRect(); let a = (Math.atan2(e.clientX - (b.left + b.width / 2), -(e.clientY - (b.top + b.height / 2))) * 180) / PI; return clamp(a, -135, 135); };
+      kn.onpointerdown = (e) => { e.preventDefault(); try { kn.setPointerCapture(e.pointerId); } catch (x) { /* ไม่เป็นไร */ } kn.dataset.drag = '1'; put(((ang(e) + 135) / 270) * 100); };
+      kn.onpointermove = (e) => { if (kn.dataset.drag) put(((ang(e) + 135) / 270) * 100); };
+      kn.onpointerup = kn.onpointercancel = () => { delete kn.dataset.drag; };
+      kn.onwheel = (e) => { e.preventDefault(); put(pt.p[k] + (e.deltaY < 0 ? 4 : -4)); };
+      kn.onkeydown = (e) => { const d = { ArrowUp: 5, ArrowRight: 5, ArrowDown: -5, ArrowLeft: -5, PageUp: 20, PageDown: -20, Home: -100, End: 100 }[e.key]; if (d) { e.preventDefault(); put(pt.p[k] + d); } };
+    }
+  }
+  function updFace() {
+    const st = $('#fst'); if (!st) return;
+    if (selW && !sel) {
+      const w = selW; if (!wires.includes(w)) return;
+      const A = term(w.a), f = wireFlow(w);
+      const v = sol && A ? Vn(nodeOf(A.base)) : null;
+      st.innerHTML = `<span><small>แรงดันในสาย</small><b>${v == null ? '–' : esc(F.V(v))}</b></span><span><small>กระแสในสาย</small><b>${f ? esc(F.I(f.i)) : '0 A'}</b></span>`;
+      return;
+    }
+    const pt = sel; if (!pt || !parts.has(pt.uid)) return;
+    let rows = []; try { rows = sol && pt.def.info ? pt.def.info(pt, C) : []; } catch (e) { rows = []; }
+    const k = faceKind(pt);
+    st.innerHTML = rows.map(([a, b]) => `<span><small>${esc(a)}</small><b>${esc(b)}</b></span>`).join('') || '<span><small>ยังไม่มีไฟเลี้ยง</small><b>–</b></span>';
+    st.hidden = !rows.length && k !== 'gen';
+    const lamp = $('#flamp');
+    if (lamp) {
+      let col = '#888', b = 0;
+      if (k === 'led') { col = LEDHEX[pt.p.c] || '#ff2a1a'; b = pt.st.burnt ? 0 : Math.sqrt(clamp(Math.abs(In(pt.uid)) / 0.015, 0, 1)); if (pt.st.burnt) col = '#2b2420'; }
+      else { const ch = [0, 2, 3].map((q) => Math.sqrt(clamp(Math.abs(In(pt.uid + ':' + q)) / 0.015, 0, 1))); b = Math.max(...ch); col = b > 0.01 ? `rgb(${ch.map((x) => Math.round(70 + 185 * (x / b))).join(',')})` : '#d9d9de'; }
+      lamp.style.setProperty('--lc', col); lamp.style.setProperty('--lb', (0.28 + 0.72 * b).toFixed(2)); lamp.style.setProperty('--lg', b.toFixed(2));
+      lamp.setAttribute('aria-label', b > 0.02 ? `LED ติด ความสว่างราว ${Math.round(b * 100)}%` : 'LED ดับ');
+    }
+    const pr = $('#fpress'); if (pr) pr.setAttribute('aria-pressed', String(!!pt.st.pressed));
+    const sl = $('#fslide'); if (sl) { sl.setAttribute('aria-checked', String(!!pt.st.on)); sl.title = pt.st.on ? 'ขากลางต่อขา 3 (ขวา)' : 'ขากลางต่อขา 1 (ซ้าย)'; }
+    const kn = $('#fknob'); if (kn) { const v = pt.p[pt.def.wheel] || 0; kn.style.setProperty('--a', (-135 + v * 2.7).toFixed(1) + 'deg'); kn.setAttribute('aria-valuenow', v); kn.setAttribute('aria-valuetext', v + '%'); }
+  }
+
+  /* ---------- ไฮไลต์ชิ้นที่เลือกบนโต๊ะ: กรอบส้มรอบตัวชิ้น + แผ่นรองใต้ชิ้น · สายที่เลือกมีปลอกส้มหุ้ม ---------- */
+  const selHi = new T.Group(); selHi.visible = false; scene.add(selHi);
+  const shLine = new T.LineBasicMaterial({ color: '#ff7a1a', transparent: true, opacity: 0.95, depthTest: false });
+  const shBox = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(1, 1, 1)), shLine); shBox.renderOrder = 997; selHi.add(shBox);
+  const shPlateM = new T.MeshBasicMaterial({ color: '#f47b20', transparent: true, opacity: 0.24, depthWrite: false });
+  const shPlate = new T.Mesh(new T.PlaneGeometry(1, 1), shPlateM); shPlate.rotation.x = -PI / 2; selHi.add(shPlate);
+  const shWireM = new T.MeshBasicMaterial({ color: '#ff8a2a', transparent: true, opacity: 0.5, depthWrite: false });
+  let shWire = null, shWireOf = null; const shB = new T.Box3(), shC = V3(), shS = V3();
+  selHi.traverse((m) => { m.userData.nopick = true; });
+  function selTick(t) {
+    const pt = sel && parts.has(sel.uid) && pt0(sel);
+    if (pt) {
+      shB.setFromObject(pt.vis.g); shB.getCenter(shC); shB.getSize(shS);
+      const floor = pt.def.mount === 'bb' ? BB.H + 0.02 : Math.max(0.01, shB.min.y + 0.01);
+      const top = shB.max.y + 0.08, lo = Math.max(floor, shB.min.y - 0.04);
+      shBox.position.set(shC.x, (top + lo) / 2, shC.z); shBox.scale.set(shS.x + 0.24, Math.max(0.05, top - lo), shS.z + 0.24);
+      shPlate.position.set(shC.x, floor, shC.z); shPlate.scale.set(shS.x + 0.36, shS.z + 0.36, 1);
+      shLine.opacity = 0.7 + 0.28 * Math.sin(t * 5); shPlateM.opacity = 0.18 + 0.08 * Math.sin(t * 5);
+      selHi.visible = true;
+    } else selHi.visible = false;
+    const w = selW && wires.includes(selW) && selW.cur ? selW : null;
+    if (w !== shWireOf || (w && shWire && shWire.userData.cur !== w.cur)) {
+      if (shWire) { scene.remove(shWire); shWire.geometry.dispose(); shWire = null; }
+      shWireOf = w;
+      if (w) { shWire = new T.Mesh(new T.TubeGeometry(w.cur, 72, 0.12, 10, false), shWireM); shWire.userData = { nopick: true, cur: w.cur }; shWire.renderOrder = 996; scene.add(shWire); }
+    }
+    if (shWire) shWireM.opacity = 0.35 + 0.2 * Math.sin(t * 5);
+  }
+  const pt0 = (pt) => (pt && pt.vis && pt.vis.g && pt.g && pt.g.visible !== false ? pt : null);
+
+  /* ---------- ดูทางเดินกระแส ----------
+     สายจัมเปอร์และแถบในเบรดบอร์ดเป็นตัวนำในอุดมคติ ตัวจำลองจึงรวมเป็นโหนดเดียว ไม่รู้ว่ากระแสไหลในสายเส้นไหน
+     ที่นี่สร้างกราฟของจุดต่อ (สาย แถบเบรดบอร์ดเรียงตามตำแหน่งรู ขาอุปกรณ์ ขาบอร์ด) แล้วใช้กฎกระแสของเคอร์ชอฟฟ์
+     บนต้นไม้แผ่ทั่วของแต่ละโหนด: กระแสในกิ่งหนึ่ง = ผลรวมกระแสที่อุปกรณ์ปล่อยเข้าโหนดฝั่งนั้นทั้งหมด
+     (ถ้าต่อสายวนเป็นวง สายที่ไม่อยู่ในต้นไม้จะถือว่าไม่มีกระแส ซึ่งเป็นค่าประมาณ) */
+  const flow = { on: false, at: -1, paths: [], wire: new Map(), pin: new Map(), hub: new Map(), phase: new Map() };
+  const ESPV = (n) => (n === 'esp:led' ? null : 'hub:' + n);
+  function flowCompute() {
+    flow.at = performance.now(); flow.paths = []; flow.wire.clear(); flow.pin.clear(); flow.hub.clear();
+    solve(); if (!sol) return;
+    const adj = new Map(), inj = new Map();
+    const V = (k) => { if (!adj.has(k)) adj.set(k, []); return k; };
+    const edge = (a, b, info) => { V(a); V(b); adj.get(a).push({ to: b, info }); adj.get(b).push({ to: a, info }); };
+    const add = (k, i) => { if (!k) return; V(k); inj.set(k, (inj.get(k) || 0) + i); };
+    wires.forEach((w) => { if (term(w.a) && term(w.b)) edge(w.a, w.b, { k: 'w', w }); });
+    parts.forEach((pt) => { if (pt.def.mount === 'bb' && pt.holes) pt.holes.forEach((h, i) => edge(`p:${pt.uid}:${i}`, BB.id(h[0], h[1]), { k: 'leg' })); });
+    /* กระแสที่อุปกรณ์แต่ละตัวปล่อยเข้าวงจรที่ขาของตัวเอง */
+    const pinN = new Map(); parts.forEach((pt) => pinN.set(pt.uid, (pt.def.pins || []).map((_, i) => pinNode(pt, i))));
+    const inner = [];
+    sol.elems.forEach((e) => {
+      const i = e.i || 0; if (!i) return;
+      const b = e.t === 'D' ? e.k : e.b, sg = e.t === 'V' ? 1 : -1;   // V: กระแสบวกไหลออกจากขา a เข้าวงจร · R D SW: ไหลเข้าตัวที่ขา a
+      const m = /^(\d+)(?::|$)/.exec(String(e.id)), pt = m ? parts.get(+m[1]) : null;
+      let va = null, vb = null;
+      if (pt) {
+        const pn = pinN.get(pt.uid) || [], ia = pn.indexOf(e.a), ib = pn.indexOf(b);
+        va = ia >= 0 ? `p:${pt.uid}:${ia}` : null; vb = ib >= 0 ? `p:${pt.uid}:${ib}` : null;
+        if (va && vb && va !== vb && Math.abs(i) > 5e-5) inner.push({ from: sg < 0 === i > 0 ? va : vb, to: sg < 0 === i > 0 ? vb : va, i: Math.abs(i), key: 'e' + e.id });
+      } else if (e.id === 'meter') { va = meterS.red; vb = meterS.black; }
+      else { va = ESPV(e.a); vb = ESPV(b); }
+      add(va, sg * i); add(vb, -sg * i);
+      if (pt) { if (va) flow.pin.set(va, (flow.pin.get(va) || 0) + sg * i); if (vb) flow.pin.set(vb, (flow.pin.get(vb) || 0) - sg * i); }
+      else if (e.id !== 'meter') { if (va) flow.hub.set(va, (flow.hub.get(va) || 0) + sg * i); if (vb) flow.hub.set(vb, (flow.hub.get(vb) || 0) - sg * i); }
+    });
+    /* แถบเบรดบอร์ด: รูที่ใช้งานในแถบเดียวกันเรียงตามตำแหน่งแล้วต่อเป็นสาย · ขาบอร์ด ESP32 ต่อเข้าจุดกลางของขานั้น */
+    const strips = new Map();
+    [...adj.keys()].forEach((k) => {
+      const h = BB.parse(k);
+      if (h) { const n = BB.net(h[0], h[1]); if (!strips.has(n)) strips.set(n, []); strips.get(n).push(k); return; }
+      if (k.startsWith('hub:')) return;
+      const t = term(k); if (t && t.base && t.base !== k) edge(k, 'hub:' + t.base, { k: 'hub' });
+    });
+    strips.forEach((ks) => { const P = ks.map((k) => [k, term(k).pos]); P.sort((a, b) => a[1].x - b[1].x || a[1].z - b[1].z); for (let q = 1; q < P.length; q++) edge(P[q - 1][0], P[q][0], { k: 's' }); });
+    if (adj.has('hub:VROW') || adj.has('hub:' + vsel)) edge('hub:VROW', 'hub:' + vsel, { k: 'hub' });
+    /* ต้นไม้แผ่ทั่ว: เริ่มจากจุดกลางในบอร์ดก่อน ความคลาดเคลื่อนจะไปตกในบอร์ดซึ่งมองไม่เห็น */
+    const seen = new Set(), keys = [...adj.keys()].sort((a, b) => (b.startsWith('hub:') ? 1 : 0) - (a.startsWith('hub:') ? 1 : 0));
+    for (const root of keys) {
+      if (seen.has(root)) continue;
+      const order = [root], par = new Map(); seen.add(root);
+      for (let q = 0; q < order.length; q++) { const v = order[q]; for (const { to, info } of adj.get(v)) if (!seen.has(to)) { seen.add(to); par.set(to, { p: v, info }); order.push(to); } }
+      const sub = new Map(order.map((v) => [v, inj.get(v) || 0]));
+      for (let q = order.length - 1; q > 0; q--) {
+        const v = order[q], { p, info } = par.get(v), f = sub.get(v);   // กระแส f ไหลจาก v ไปทาง p
+        sub.set(p, sub.get(p) + f);
+        const a = Math.abs(f), from = f > 0 ? v : p, to = f > 0 ? p : v;
+        if (info.k === 'w') flow.wire.set(info.w.id, { i: a, from, to });
+        if (a < 5e-5) continue;
+        if (info.k === 'w') flow.paths.push({ key: 'w' + info.w.id, i: a, pts: wirePts(info.w, from) });
+        else if (info.k === 's') { const A = term(from).pos.clone().setY(BB.H + 0.05), B = term(to).pos.clone().setY(BB.H + 0.05); flow.paths.push({ key: 's' + from + '>' + to, i: a, pts: [A, B] }); }
+      }
+    }
+    inner.forEach((q) => { const A = term(q.from), B = term(q.to); if (A && B) flow.paths.push({ key: q.key, i: q.i, pts: [A.pos.clone().add(V3(0, A.kind === 'leg' ? 0.4 : 0.1, 0)), B.pos.clone().add(V3(0, B.kind === 'leg' ? 0.4 : 0.1, 0))] }); });
+    flow.paths.forEach((q) => { let L = 0; q.cum = [0]; for (let k = 1; k < q.pts.length; k++) { L += q.pts[k].distanceTo(q.pts[k - 1]); q.cum.push(L); } q.total = L; q.v = clamp(1.4 + 1.2 * Math.log10(q.i / 1e-4), 0.8, 7); });
+    flow.paths = flow.paths.filter((q) => q.total > 0.05);
+  }
+  function wirePts(w, from) {
+    const A = term(w.a), B = term(w.b); let pts = [A.pos.clone(), w.s1.clone(), ...w.cur.getPoints(48), w.s2.clone(), B.pos.clone()];
+    if (from !== w.a) pts = pts.reverse(); return pts;
+  }
+  const flowFresh = () => { if (performance.now() - flow.at > 180) flowCompute(); };
+  const wireFlow = (w) => { flowFresh(); const f = flow.wire.get(w.id); return f && f.i > 1e-6 ? f : null; };
+  const pinFlow = (k) => { flowFresh(); return (k.startsWith('hub:') ? flow.hub : flow.pin).get(k) || 0; };
+  /* จุดแสงสองชั้น: แกนเหลืองสว่าง + ขอบเข้ม ให้เห็นชัดบนสายทุกสี (รวมสายเหลือง) */
+  const DOTN = 2400, dotMat = new T.MeshBasicMaterial({ color: '#fff27a', transparent: true, opacity: 1, depthTest: false, depthWrite: false });
+  const dotRim = new T.MeshBasicMaterial({ color: '#3b2600', transparent: true, opacity: 0.75, depthTest: false, depthWrite: false });
+  const dots = new T.InstancedMesh(new T.SphereGeometry(0.058, 12, 8), dotMat, DOTN), rims = new T.InstancedMesh(new T.SphereGeometry(0.088, 12, 8), dotRim, DOTN);
+  [rims, dots].forEach((m, k) => { m.count = 0; m.renderOrder = 998 + k; m.frustumCulled = false; m.userData.nopick = true; m.instanceMatrix.setUsage(T.DynamicDrawUsage); scene.add(m); });
+  const dotM = new T.Matrix4(), dotP = V3();
+  function flowTick(dt) {
+    if (!flow.on) { dots.count = rims.count = 0; return; }
+    flowFresh();
+    const gap = 0.6; let n = 0;
+    for (const q of flow.paths) {
+      const ph = ((flow.phase.get(q.key) || 0) + dt * q.v) % gap; flow.phase.set(q.key, ph);
+      let seg = 1;
+      for (let s = ph; s < q.total && n < DOTN; s += gap) {
+        while (seg < q.cum.length - 1 && q.cum[seg] < s) seg++;
+        const a = q.cum[seg - 1], b = q.cum[seg], k = b > a ? (s - a) / (b - a) : 0;
+        dotP.lerpVectors(q.pts[seg - 1], q.pts[seg], k); dotM.makeTranslation(dotP.x, dotP.y, dotP.z); dots.setMatrixAt(n, dotM); rims.setMatrixAt(n++, dotM);
+      }
+    }
+    dots.count = rims.count = n; dots.instanceMatrix.needsUpdate = rims.instanceMatrix.needsUpdate = true;
+  }
+  function setFlow(on) {
+    flow.on = on; const b = $('#flowbtn'); if (b) b.setAttribute('aria-pressed', String(on));
+    if (on) { flowCompute(); hint(flow.paths.length ? 'ดูทางเดินกระแส: จุดเหลืองวิ่งตามทิศกระแส (ขั้วบวก → ขั้วลบ) ยิ่งวิ่งเร็วยิ่งกระแสมาก · ชี้ที่สายหรือขาเพื่อดูค่า' : 'ยังไม่มีกระแสไหลในวงจร · ลองต่อไฟเลี้ยง หรือกดอัปโหลดและรัน'); }
+    else hint('ปิดการแสดงทางเดินกระแสแล้ว');
   }
 
   /* ---------- แท็บด้านขวา ---------- */
@@ -875,6 +1080,12 @@
   /* ---------- มัลติมิเตอร์ ---------- */
   /* ---------- มัลติมิเตอร์: สวิตช์ สายวัด ฟิวส์ ---------- */
   const msel = $('#msel'); MPOS.forEach((m, i) => msel.add(new Option(m.n, i)));
+  /* หน้าปัดมิเตอร์ในแผงขวา: จอ LCD สวิตช์หมุนที่กดเลือกย่านได้ และช่องเสียบสาย 3 ช่อง เหมือนตัวจริงบนโต๊ะ */
+  const MSHORT = { OFF: 'OFF', DCV: 'V⎓', ACV: 'V~', OHM: 'Ω', BEEP: '•)))', DIODE: '▶|', HFE: 'hFE', A10: '10A', MA: 'mA', UA: 'µA' };
+  $('#mdial').insertAdjacentHTML('beforeend', MPOS.map((m, i) => `<button type="button" class="mdp" role="radio" aria-checked="false" data-i="${i}" style="--a:${i * 36}deg" aria-label="${esc(m.n)}" title="${esc(m.n)}"><span>${esc(MSHORT[m.k] || m.k)}</span></button>`).join(''));
+  $('#mdial').addEventListener('click', (e) => { const b = e.target.closest('.mdp'); if (b) { audio(); setPos(+b.dataset.i); } });
+  $('#mknob').onclick = () => { audio(); turnKnob(1); };
+  $$('.mjk[data-jack]').forEach((b) => (b.onclick = () => { audio(); setJack(b.dataset.jack); }));
   msel.onchange = () => setPos(+msel.value);
   $('#mcw').onclick = () => turnKnob(1); $('#mccw').onclick = () => turnKnob(-1);
   $('#mhred').onclick = () => (meterS.hand === 'red' ? dropProbe() : grabProbe('red'));
@@ -913,6 +1124,10 @@
   }
   function renderMeterUI() {
     msel.value = meterS.pos;
+    $('#mknob').style.setProperty('--a', meterS.pos * 36 + 'deg');
+    $$('.mdp').forEach((b) => b.setAttribute('aria-checked', String(+b.dataset.i === meterS.pos)));
+    $$('.mjk').forEach((b) => { const j = b.dataset.jack || 'COM'; b.classList.toggle('lead-r', j === meterS.jack); b.classList.toggle('lead-k', j === 'COM'); });
+    $('#mface').classList.toggle('off', MPOS[meterS.pos].k === 'OFF');
     const P = MPOS[meterS.pos]; let note = P.note, bad = false;
     const tr = meterS.red && term(meterS.red), tb = meterS.black && term(meterS.black);
     const vd = tr && tb ? Vn(nodeOf(tr.base)) - Vn(nodeOf(tb.base)) : 0;
@@ -1363,13 +1578,14 @@
     }
     const [ms, mu, mon, mtag] = meterRead(); lastRead = [ms, mu, mon, mtag]; meter.api.show(ms, mu, mon, mtag);
     if ((uiT += dt) > 0.25) {
-      uiT = 0; renderChecks(); updKV();
+      uiT = 0; renderChecks(); updKV(); updFace();
       $('#mread').textContent = mon ? `${ms} ${mu}`.trim() : 'ปิดเครื่อง'; $('#mchip').textContent = (mon ? `${ms} ${mu}`.trim() + ' · ' + MPOS[meterS.pos].n.split(' ')[0] : 'OFF'); renderMeterUI();
     }
     if (serDirty) { serDirty = false; const atBottom = ser.scrollHeight - ser.scrollTop - ser.clientHeight < 40; ser.textContent = serBuf; if (atBottom || $('#autoscroll').checked) ser.scrollTop = ser.scrollHeight; }
     } catch (err) { if (!loop.err) { loop.err = 1; console.error(err); } }
+    try { selTick(clock); flowTick(dt); } catch (err) { if (!loop.err2) { loop.err2 = 1; console.error(err); } }
     R.render(scene, cam);
   }
   loop();
-  window.__sb = { meterS, setPos, removeWire, meterRead, dirty, buildProbes, parts, wires, load, serialize, term, solve, nodeOf, Vn, In, cam, ctl, scene, R, env, run, fitBB, BB, place, clickTerm, setMode, frameAll, checks };
+  window.__sb = { flow, flowCompute, setFlow, meterS, setPos, removeWire, meterRead, dirty, buildProbes, parts, wires, load, serialize, term, solve, nodeOf, Vn, In, cam, ctl, scene, R, env, run, fitBB, BB, place, clickTerm, setMode, frameAll, checks };
 })();

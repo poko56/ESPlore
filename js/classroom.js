@@ -30,7 +30,7 @@
 .cr-card h2 .i{color:#cc4a0a}
 .cr-card p{margin:0;color:#6e625a;font-size:14px}
 .cr-join{display:flex;gap:8px}
-.cr-join input{flex:1;min-width:0;font:600 20px/1 "IBM Plex Mono",monospace;letter-spacing:.18em;text-transform:uppercase;padding:9px 12px;border:1px solid #e6d6c8;border-radius:10px;background:#fff;color:#231c17}
+.cr-join input{flex:1;min-width:0;font:600 18px/1 "IBM Plex Mono",monospace;letter-spacing:.18em;text-transform:uppercase;padding:9px 12px;border:1px solid #e6d6c8;border-radius:10px;background:#fff;color:#231c17}
 .cr-join input:focus-visible{outline:2px solid #f47b20;outline-offset:1px}
 .cr-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:6px 14px;border-radius:10px;border:1px solid #e6d6c8;background:#fff;color:#231c17;font:600 14px "IBM Plex Sans Thai",sans-serif;cursor:pointer;text-decoration:none}
 .cr-btn:hover{border-color:#f47b20;color:#cc4a0a}
@@ -40,7 +40,11 @@
 .cr-btn .i{width:18px;height:18px}
 .cr-err{color:#b3261e!important;font-size:13.5px}
 .cr-cls{display:flex;align-items:center;gap:10px}
-.cr-cls b{display:block;font-size:16px;color:#231c17}
+.cr-cls .tx{flex:1;min-width:0}
+.cr-cls .cr-btn{flex:none;min-height:36px;font-size:13.5px;padding:4px 12px}
+.cr-hint{font-size:13px!important;display:flex;gap:8px;align-items:baseline}
+.cr-card{padding:12px 16px!important}
+.cr-cls b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:15px;color:#231c17;line-height:1.3;overflow:hidden}
 .cr-cls span{font-size:13.5px;color:#6e625a}
 .cr-cls .ti{width:38px;height:38px;border-radius:10px;background:#fff0e4;color:#cc4a0a;display:grid;place-items:center;flex:none}
 .cr-notes{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -73,38 +77,54 @@
     }
     return el;
   }
+  /* การ์ดเล็กแถวเดียวเป็นค่าเริ่มต้น ไม่ให้แย่งสายตาจากบทเรียนและเครื่องมือ
+     ช่องใส่โค้ดห้องสร้างเมื่อกดเท่านั้น และไม่อยู่ใน <form> เพราะฟอร์มที่มีช่องข้อความช่องเดียว
+     ทำให้ตัวจัดการรหัสผ่าน (เช่น iCloud Passwords) เข้าใจผิดว่าเป็นช่องชื่อผู้ใช้แล้วเด้งมาบัง */
+  let joinOpen = false;
   function renderHome() {
     const el = homeCard(); if (!el) return;
     const d = C.data;
     if (!d) { el.hidden = true; return; }
     el.hidden = false;
-    let h = '<div class="in">';
+    let h = '';
     if (d.teacher) {
       const asks = (d.teach || []).reduce((a, c) => a + c.asks, 0);
-      h += `<h2>${I('users')}ห้องเรียนของฉัน${asks ? `<span class="cr-badge" title="นักเรียนยกมือรอ">${asks}</span>` : ''}</h2>
-        <p>${(d.teach || []).length ? `${d.teach.length} ห้อง · นักเรียน ${d.teach.reduce((a, c) => a + c.n, 0)} คน` : 'สร้างห้อง แล้วให้นักเรียนใส่รหัสเข้าห้อง'}</p>
-        <a class="cr-btn pri" href="class.html">${I('board')}เปิดหน้าครู</a>`;
+      h = `<div class="cr-cls"><span class="ti">${I('users')}</span><span class="tx"><b>ห้องเรียนของฉัน${asks ? ` <span class="cr-badge" title="นักเรียนยกมือรอ">${asks}</span>` : ''}</b><span>${(d.teach || []).length ? `${d.teach.length} ห้อง · นักเรียน ${d.teach.reduce((a, c) => a + c.n, 0)} คน` : 'สร้างห้อง แล้วให้นักเรียนใส่โค้ดเข้าห้อง'}</span></span>
+        <a class="cr-btn" href="class.html">เปิดหน้าครู</a></div>`;
     } else if (!d.mine) {
-      h += `<h2>${I('users')}เข้าห้องเรียน</h2><p>ใส่รหัส 6 ตัวที่ครูให้</p>
-        <form class="cr-join" id="crj"><input name="code" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC123" aria-label="รหัสห้องเรียน 6 ตัว"><button class="cr-btn pri">เข้าห้อง</button></form>
+      h = `<div class="cr-cls"><span class="ti">${I('users')}</span><span class="tx"><b>ห้องเรียน</b><span>ยังไม่ได้เข้าห้อง</span></span>
+        ${joinOpen ? '' : '<button type="button" class="cr-btn" id="cro" aria-expanded="false" aria-controls="crj">ใส่โค้ดห้อง</button>'}</div>`;
+      if (joinOpen) h += `<div class="cr-join" id="crj" role="group" aria-label="เข้าห้องเรียนด้วยโค้ดจากครู">
+          <input id="crcode" type="text" maxlength="7" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"
+            data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="ABC123" aria-label="โค้ดห้องเรียน 6 ตัวจากครู">
+          <button type="button" class="cr-btn" id="crgo">เข้าห้อง</button></div>
+        <p class="cr-hint">ใส่โค้ด 6 ตัวที่ครูให้ <button type="button" class="cr-link" id="crx">ยกเลิก</button></p>
         <p class="cr-err" id="cre" role="alert" hidden></p>`;
     } else {
-      const nw = seen();
-      h += `<div class="cr-cls"><span class="ti">${I('users')}</span><span><b>${esc(d.mine.name)}</b><span>ผู้สอน: ${esc(d.mine.teacher)}</span></span></div>`;
-      h += d.notes.length ? `<ul class="cr-notes" aria-label="ข้อความจากครู">${d.notes.slice(0, 3).map((n) => `<li class="${n.id > nw ? 'new' : ''}">${esc(n.text)}<small>${n.everyone ? 'ถึงทั้งห้อง' : 'ถึงคุณ'} · ${ago(n.created)}</small></li>`).join('')}</ul>` : '<p>ยังไม่มีข้อความจากครู ติดตรงไหนกดยกมือในบทเรียนได้เลย</p>';
-      h += `<div class="cr-row"><button class="cr-link" id="crl">ออกจากห้องนี้</button></div>`;
+      const nw = seen(), n = d.notes[0];
+      h = `<div class="cr-cls"><span class="ti">${I('users')}</span><span class="tx"><b>${esc(d.mine.name)}</b><span>ผู้สอน: ${esc(d.mine.teacher)}</span></span>
+        <button type="button" class="cr-link" id="crl">ออกจากห้อง</button></div>`;
+      if (n) h += `<ul class="cr-notes" aria-label="ข้อความล่าสุดจากครู"><li class="${n.id > nw ? 'new' : ''}">${esc(n.text)}<small>${n.everyone ? 'ถึงทั้งห้อง' : 'ถึงคุณ'} · ${ago(n.created)}</small></li></ul>`;
     }
-    el.innerHTML = h + '</div>';
+    el.innerHTML = `<div class="in">${h}</div>`;
     if (window.ICON && window.ICON.hydrate) window.ICON.hydrate(el);
-    const f = el.querySelector('#crj');
-    if (f) f.onsubmit = async (e) => {
-      e.preventDefault();
-      const er = el.querySelector('#cre'), code = f.code.value.trim();
-      if (!code) { f.code.focus(); return; }
-      try { await call('join', 'POST', { code }); await refresh(); } catch (x) { er.textContent = x.message; er.hidden = false; }
-    };
+    const o = el.querySelector('#cro');
+    if (o) o.onclick = () => { joinOpen = true; renderHome(); const c = el.querySelector('#crcode'); if (c) c.focus(); };
+    const x = el.querySelector('#crx');
+    if (x) x.onclick = () => { joinOpen = false; renderHome(); const b = el.querySelector('#cro'); if (b) b.focus(); };
+    const go = el.querySelector('#crgo'), inp = el.querySelector('#crcode');
+    if (go && inp) {
+      const join = async () => {
+        const er = el.querySelector('#cre'), code = inp.value.trim();
+        if (!code) { inp.focus(); return; }
+        go.disabled = true;
+        try { await call('join', 'POST', { code }); joinOpen = false; await refresh(); } catch (z) { go.disabled = false; er.textContent = z.message; er.hidden = false; inp.select(); }
+      };
+      go.onclick = join;
+      inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); join(); } else if (e.key === 'Escape') x.click(); };
+    }
     const lv = el.querySelector('#crl');
-    if (lv) lv.onclick = async () => { if (!confirm('ออกจากห้อง ' + d.mine.name + '? ครูจะไม่เห็นความก้าวหน้าของคุณ')) return; try { await call('leave', 'POST', {}); await refresh(); } catch (x) { alert(x.message); } };
+    if (lv) lv.onclick = async () => { if (!confirm('ออกจากห้อง ' + d.mine.name + '? ครูจะไม่เห็นความก้าวหน้าของคุณ')) return; try { await call('leave', 'POST', {}); await refresh(); } catch (z) { alert(z.message); } };
     if (d.mine) markSeen();
   }
 

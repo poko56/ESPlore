@@ -125,6 +125,53 @@ button,select,input{font:inherit;color:inherit}
 .load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--stage);z-index:9;text-align:center;padding:20px}
 .load .bar{width:min(320px,80%);height:8px;border-radius:4px;background:var(--line);overflow:hidden}
 .load .bar i{display:block;height:100%;width:0;background:var(--sidehi);transition:width .2s}
+/* ชิ้นที่เลือก: หน้าตาอุปกรณ์ */
+.dface{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;margin:8px 0 6px}
+.dface .dimg{width:92px;height:92px;flex:none;background:#fff;border:1px solid var(--line);border-radius:12px;display:grid;place-items:center}
+.dface .dimg img{width:84px;height:84px;object-fit:contain}
+.dface .dctl{flex:1;display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-width:0}
+.dface.wire{padding:12px}
+.wsw{width:54px;height:12px;border-radius:6px;background:var(--wc);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25);flex:none}
+.flcd{width:100%;display:grid;gap:2px;background:#b4bea6;color:#1d2219;border-radius:8px;padding:6px 10px;box-shadow:inset 0 2px 4px rgba(0,0,0,.18)}
+.flcd span{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.flcd small{font-size:12.5px;opacity:.78;white-space:nowrap}
+.flcd b{font:700 14px "IBM Plex Mono",monospace;text-align:right;overflow:hidden;text-overflow:ellipsis}
+.lamp{--lc:#888;--lb:.3;--lg:0;width:46px;height:46px;border-radius:50% 50% 46% 46%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.75),transparent 42%),var(--lc);opacity:var(--lb);box-shadow:0 0 calc(var(--lg)*30px) calc(var(--lg)*6px) var(--lc);border:2px solid rgba(0,0,0,.12)}
+.fpress{--cap:#e23a2c;width:64px;height:64px;border-radius:50%;border:6px solid #2a2a2e;background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.45),transparent 50%),var(--cap);color:#fff;font:600 12px "IBM Plex Sans Thai",sans-serif;cursor:pointer;box-shadow:0 4px 0 #111,0 6px 10px rgba(0,0,0,.25);text-shadow:0 1px 2px rgba(0,0,0,.5);touch-action:none;user-select:none;-webkit-user-select:none}
+.fpress[aria-pressed=true]{transform:translateY(3px);box-shadow:0 1px 0 #111,inset 0 3px 6px rgba(0,0,0,.35)}
+.fpress:focus-visible,.fslide:focus-visible,.fknob:focus-visible,.mdp:focus-visible,.mknob:focus-visible,.mjk:focus-visible,.flowb:focus-visible{outline:3px solid var(--sidehi);outline-offset:2px}
+.fslide{width:78px;height:34px;border-radius:6px;border:0;background:#c9ccd2;box-shadow:inset 0 2px 4px rgba(0,0,0,.25);position:relative;cursor:pointer;padding:0}
+.fslide i{position:absolute;top:4px;left:5px;width:30px;height:26px;border-radius:4px;background:#2a2b2e;box-shadow:0 2px 0 #000;transition:left .15s}
+.fslide[aria-checked=true] i{left:43px}
+.fknob{--a:0deg;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#55575c,#1c1d20 70%);box-shadow:0 3px 8px rgba(0,0,0,.35),inset 0 0 0 4px #0b0b0c;position:relative;cursor:grab;touch-action:none;transform:rotate(var(--a))}
+.fknob i{position:absolute;left:50%;top:6px;width:4px;height:20px;margin-left:-2px;border-radius:2px;background:#fff}
+/* ปุ่มดูกระแส */
+.flowb{position:absolute;right:10px;top:58px;display:inline-flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--bg) 92%,transparent);border:1px solid var(--line);border-radius:12px;padding:4px 12px;min-height:38px;cursor:pointer;font-size:14px;color:var(--mute);box-shadow:0 4px 16px rgba(0,0,0,.08)}
+.flowb:hover{color:var(--sidehi);border-color:var(--sidehi)}
+.flowb[aria-pressed=true]{background:#2a2d32;color:#ffe14d;border-color:#2a2d32}
+.flowb .i{width:18px;height:18px}
+/* มิเตอร์: หน้าตาเหมือนมิเตอร์บนโต๊ะ */
+.mface{background:#f5c518;border-radius:22px;padding:12px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12),0 2px 6px rgba(0,0,0,.12);margin:4px 0 8px}
+.mface>*{background:none}
+.mbrand{display:flex;justify-content:space-between;align-items:baseline;background:#2d3136!important;color:#c9ced6;border-radius:14px 14px 0 0;padding:8px 14px 0;font:600 11px "IBM Plex Mono",monospace;letter-spacing:.06em}
+.mbrand b{color:#ffcf3a;font-size:12px}
+.mface #mread{margin:0;border-radius:0;border:solid #2d3136;border-width:8px 14px;background:#b4bea6;color:#1d2219;box-shadow:inset 0 2px 6px rgba(0,0,0,.3);font:700 34px/1.1 "IBM Plex Mono",monospace;text-align:right;padding:10px 14px;min-height:64px}
+.mface.off #mread{color:#7f8a76}
+.mdial{position:relative;height:224px;background:#2d3136!important}
+.mknob{--a:0deg;position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:0;background:radial-gradient(circle at 40% 35%,#4a4d53,#16171a 72%);box-shadow:0 4px 10px rgba(0,0,0,.5),inset 0 0 0 6px #0d0e10;cursor:pointer;transform:rotate(var(--a));transition:transform .2s;padding:0}
+.mknob i{position:absolute;left:50%;top:-2px;width:10px;height:50px;margin-left:-5px;background:#e9edf2;clip-path:polygon(50% 0,100% 30%,70% 100%,30% 100%,0 30%);border-radius:2px}
+.mdp{--a:0deg;position:absolute;left:50%;top:50%;width:46px;height:30px;margin:-15px 0 0 -23px;border:0;border-radius:8px;background:none;color:#e9edf2;cursor:pointer;transform:rotate(var(--a)) translateY(-86px) rotate(calc(-1*var(--a)));font:600 13px "IBM Plex Mono",monospace;padding:0}
+.mdp:hover{background:rgba(255,255,255,.12)}
+.mdp[aria-checked=true]{background:#ffcf3a;color:#1d2219}
+.mjacks{display:flex;justify-content:space-around;background:#2d3136!important;border-radius:0 0 14px 14px;padding:4px 10px 12px}
+.mjk{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:#c9ced6;font:600 11px "IBM Plex Mono",monospace;cursor:pointer;padding:4px 6px;border-radius:8px}
+.mjk.com{cursor:default}
+button.mjk:hover{background:rgba(255,255,255,.08)}
+.mjk i{width:30px;height:30px;border-radius:50%;background:#0d0e10;box-shadow:inset 0 0 0 5px #3b3f45;position:relative}
+.mjk.lead-r i::after,.mjk.lead-k i::after{content:"";position:absolute;inset:8px;border-radius:50%}
+.mjk.lead-r i::after{background:#e2372b;box-shadow:0 0 0 2px #ff8a80}
+.mjk.lead-k i::after{background:#111;box-shadow:0 0 0 2px #888}
+.pi.on{outline:2px solid var(--sidehi);outline-offset:1px;background:color-mix(in srgb,var(--sidehi) 10%,var(--bg))}
 /* แผงขวา */
 .side{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line);background:var(--bg)}
 .tabs{display:flex;border-bottom:1px solid var(--line);background:var(--bg)}
@@ -196,6 +243,7 @@ kbd{font:12px "IBM Plex Mono",monospace;border:1px solid var(--line);border-radi
   .envc{width:min(260px,calc(100% - 20px));max-height:calc(100% - 80px)}
   .exinfo{display:none}
   .views{top:auto;bottom:56px;left:10px;right:auto}
+  .flowb{top:auto;bottom:104px;right:10px}
   .envc[data-small]{top:10px}
 }
 @media (max-width:480px){
@@ -253,6 +301,7 @@ kbd{font:12px "IBM Plex Mono",monospace;border:1px solid var(--line);border-radi
     <div class="head"><b>สภาพแวดล้อม</b><button id="envtog" aria-expanded="false" aria-controls="envbox">ปรับ</button></div>
     <div id="envbox" hidden><div id="envs"></div></div>
   </div>
+  <button class="flowb" id="flowbtn" aria-pressed="false" title="ดูทางเดินกระแส (F): จุดเหลืองวิ่งตามทิศกระแส" data-i="bolt">ดูกระแส</button>
   <div class="views" role="group" aria-label="มุมกล้อง">
     <button class="vb" id="home">มุมรวม</button><button class="vb" id="zoombb">เบรดบอร์ด</button><button class="vb" id="zoomesp">ESP32</button><button class="vb" id="topview">มองจากบน</button>
   </div>
@@ -294,9 +343,13 @@ kbd{font:12px "IBM Plex Mono",monospace;border:1px solid var(--line);border-radi
     </ul></details>
   </section>
   <section class="pane meterc" data-pane="meter" role="tabpanel" hidden>
-    <h3>มัลติมิเตอร์</h3>
-    <div class="read" id="mread" aria-live="polite">0.00 V</div>
-    <div class="mpos"><button class="btn" id="mccw" aria-label="หมุนสวิตช์ทวนเข็มนาฬิกา" title="หมุนทวนเข็ม" data-i="ccw"></button><select id="msel" aria-label="ย่านวัดของมัลติมิเตอร์"></select><button class="btn" id="mcw" aria-label="หมุนสวิตช์ตามเข็มนาฬิกา" title="หมุนตามเข็ม" data-i="cw"></button></div>
+    <div class="mface" id="mface">
+      <div class="mbrand"><span>DIGITAL MULTIMETER</span><b>DT-830</b></div>
+      <div class="read" id="mread" aria-live="polite">0.00 V</div>
+      <div class="mdial" id="mdial" role="radiogroup" aria-label="สวิตช์เลือกย่านวัด"><button type="button" class="mknob" id="mknob" aria-label="หมุนสวิตช์ตามเข็มนาฬิกาหนึ่งช่อง" title="คลิกเพื่อหมุนทีละช่อง หรือกดชื่อย่านรอบวง"><i></i></button></div>
+      <div class="mjacks"><button type="button" class="mjk" data-jack="A" aria-label="ย้ายสายแดงไปช่อง 10A"><i></i><span>10A</span></button><span class="mjk com"><i></i><span>COM</span></span><button type="button" class="mjk" data-jack="V" aria-label="ย้ายสายแดงไปช่อง VΩmA"><i></i><span>VΩmA</span></button></div>
+    </div>
+    <div class="mpos" hidden><button class="btn" id="mccw" aria-label="หมุนสวิตช์ทวนเข็มนาฬิกา" title="หมุนทวนเข็ม" data-i="ccw"></button><select id="msel" aria-label="ย่านวัดของมัลติมิเตอร์"></select><button class="btn" id="mcw" aria-label="หมุนสวิตช์ตามเข็มนาฬิกา" title="หมุนตามเข็ม" data-i="cw"></button></div>
     <p class="mnote" id="mnote"></p>
     <div class="mhand"><button class="btn hr" id="mhred" aria-pressed="false" data-i="probe">หยิบสายแดง</button><button class="btn hk" id="mhblack" aria-pressed="false" data-i="probe">หยิบสายดำ</button></div>
     <div class="mp" id="mprobes"></div>
@@ -324,7 +377,7 @@ kbd{font:12px "IBM Plex Mono",monospace;border:1px solid var(--line);border-radi
 <script src="js/voice.js?v=15"></script>
 <script src="js/progress.js?v=18"></script>
 <script src="js/auth.js?v=16"></script>
-<script src="js/classroom.js?v=2"></script>
+<script src="js/classroom.js?v=3"></script>
 <script src="js/kit.js?v=15"></script>
 <script src="js/models1.js?v=15"></script>
 <script src="js/models2.js?v=17"></script>
@@ -332,7 +385,7 @@ kbd{font:12px "IBM Plex Mono",monospace;border:1px solid var(--line);border-radi
 <script src="js/sim.js?v=15"></script>
 <script src="js/parts.js?v=17"></script>
 <script src="js/examples.js?v=16"></script>
-<script src="js/sandbox.js?v=19"></script>
+<script src="js/sandbox.js?v=20"></script>
 <script src="js/lesson0.js?v=16"></script>
 <script src="js/lesson1.js?v=17"></script>
 <script src="js/lesson2.js?v=2"></script>
